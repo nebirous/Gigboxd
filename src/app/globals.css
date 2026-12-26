@@ -2,33 +2,47 @@
 
 /* ─── Gigboxd Design System ─────────────────────────────────────────── */
 
-/* Neon accent colors for "stage lighting" effect */
+/* Sala a oscuras: neutros fríos casi negros y un solo acento (luz de foco). */
 @theme inline {
-  --color-background: #0a0a0a;
-  --color-foreground: #ededed;
-  --color-neon-cyan: #22d3ee;
-  --color-neon-fuchsia: #d946ef;
-  --color-neon-green: #4ade80;
-  --color-neon-purple: #a855f7;
-  --color-surface: #18181b;
-  --color-surface-hover: #27272a;
-  --color-border: #27272a;
-  --color-muted: #a1a1aa;
-  --font-sans: var(--font-outfit);
+  --color-background: #090b0e;
+  --color-foreground: #d5dce4;
+  --color-accent: #f2a33a;
+  --color-accent-ink: #170f02;
+  --color-surface: #10141a;
+  --color-surface-hover: #171d25;
+  --color-border: #1f2730;
+  --color-muted: #8b99a8;
+  /* los nombres neon-* se mantienen para no tocar cada componente */
+  --color-neon-cyan: #f2a33a;
+  --color-neon-fuchsia: #f2a33a;
+  --color-neon-purple: #f2a33a;
+  --color-neon-green: #7fc8a9;
+  --color-zinc-100: #eef2f6;
+  --color-zinc-200: #d5dce4;
+  --color-zinc-300: #b4c0cc;
+  --color-zinc-400: #8b99a8;
+  --color-zinc-500: #6b7988;
+  --color-zinc-600: #4b5765;
+  --color-zinc-700: #2e3844;
+  --color-zinc-800: #1f2730;
+  --color-zinc-900: #10141a;
+  --color-zinc-950: #090b0e;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-title), Georgia, serif;
   --font-mono: var(--font-geist-mono);
 }
 
 /* Force dark mode always */
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #090b0e;
+  --foreground: #d5dce4;
   color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
 }
 
 /* ─── Custom Scrollbar ──────────────────────────────────────────────── */
@@ -36,7 +50,7 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: #090b0e;
 }
 ::-webkit-scrollbar-thumb {
   background: #3f3f46;
@@ -46,22 +60,10 @@ body {
   background: #52525b;
 }
 
-/* ─── Glassmorphism Utility ─────────────────────────────────────────── */
+/* ─── Panel plano (sin cristal ni glow) ─────────────────────────────── */
 .glass {
-  background: rgba(24, 24, 27, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(63, 63, 70, 0.4);
-}
-
-/* ─── Neon Glow Utilities ───────────────────────────────────────────── */
-.glow-cyan {
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.15),
-    0 0 60px rgba(34, 211, 238, 0.05);
-}
-.glow-fuchsia {
-  box-shadow: 0 0 20px rgba(217, 70, 239, 0.15),
-    0 0 60px rgba(217, 70, 239, 0.05);
+  background: #10141a;
+  border: 1px solid #1f2730;
 }
 
 /* ─── Smooth Page Transitions ───────────────────────────────────────── */

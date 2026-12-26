@@ -1,3 +1,4 @@
+import { Poster } from "@/components/ui/poster";
 import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
@@ -64,7 +65,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-200">
-      <main className="mx-auto max-w-4xl p-4 pt-10">
+      <main className="mx-auto max-w-5xl p-4 pt-10 sm:px-6">
         <ProfileHeader userId={userId} currentPath="/profile" />
 
         {(profileError || logsError || bestGigsError) && (
@@ -81,7 +82,7 @@ export default async function ProfilePage() {
         />
 
         {/* Latest Gigs */}
-        <div className="mt-2">
+        <div className="mt-10">
           <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-4">
             <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Latest Gigs</h3>
             {profile?.username ? (
@@ -91,25 +92,16 @@ export default async function ProfilePage() {
             )}
           </div>
           {logs && logs.filter((log: DiaryLog) => !log.events?.is_festival).length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {logs.filter((log: DiaryLog) => !log.events?.is_festival).slice(0, 4).map((log: DiaryLog) => {
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+              {logs.filter((log: DiaryLog) => !log.events?.is_festival).slice(0, 6).map((log: DiaryLog) => {
                 const event = log.events;
                 if (!event) return null;
 
                 return (
                   <div key={log.id} className="flex flex-col gap-1.5">
                     <Link href={`/event/${event.id}`} className="block">
-                      <div className="relative group rounded-md overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-zinc-500 transition-colors cursor-pointer aspect-[2/3]">
-                        {event.image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={event.image_url} alt={event.title} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center p-4 text-center bg-zinc-800">
-                            <span className="text-xs text-zinc-500 font-bold">{event.title}</span>
-                          </div>
-                        )}
-                      </div>
-                    </Link>
+                      <Poster event={event} />
+</Link>
                     {/* Rating buttons below the poster */}
                     <div className="flex items-center h-4">
                       {log.rating !== null && log.rating > 0 && (
@@ -131,7 +123,7 @@ export default async function ProfilePage() {
         </div>
 
         {/* Festivals */}
-        <div className="mt-2">
+        <div className="mt-10">
           <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-4">
             <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Festivals</h3>
             {profile?.username ? (
@@ -141,25 +133,16 @@ export default async function ProfilePage() {
             )}
           </div>
           {logs && logs.filter((log: DiaryLog) => log.events?.is_festival).length > 0 ? (
-             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {logs.filter((log: DiaryLog) => log.events?.is_festival).slice(0, 4).map((log: DiaryLog) => {
+             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+              {logs.filter((log: DiaryLog) => log.events?.is_festival).slice(0, 6).map((log: DiaryLog) => {
                 const event = log.events;
                 if (!event) return null;
 
                 return (
                   <div key={log.id} className="flex flex-col gap-1.5">
                     <Link href={`/event/${event.id}`} className="block">
-                      <div className="relative group rounded-md overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-zinc-500 transition-colors cursor-pointer aspect-[2/3]">
-                        {event.image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={event.image_url} alt={event.title} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center p-4 text-center bg-zinc-800">
-                            <span className="text-xs text-zinc-500 font-bold">{event.title}</span>
-                          </div>
-                        )}
-                      </div>
-                    </Link>
+                      <Poster event={event} />
+</Link>
                     {/* Rating buttons below the poster */}
                     <div className="flex items-center h-4">
                       {log.rating !== null && log.rating > 0 && (

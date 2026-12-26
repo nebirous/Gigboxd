@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import { Outfit, Geist_Mono } from "next/font/google";
+import { Source_Sans_3, Source_Serif_4, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/ui/top-nav";
 
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
+const body = Source_Sans_3({ variable: "--font-body", subsets: ["latin"] });
+const title = Source_Serif_4({ variable: "--font-title", subsets: ["latin"] });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -28,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${outfit.variable} ${geistMono.variable} font-sans antialiased bg-[#0a0a0a] text-zinc-200`}
+        className={`${body.variable} ${title.variable} ${geistMono.variable} font-sans antialiased bg-zinc-950 text-zinc-200`}
       >
         <TopNav />
         <div className="min-h-screen">

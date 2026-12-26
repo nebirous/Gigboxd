@@ -1,3 +1,4 @@
+import { Poster } from "@/components/ui/poster";
 import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { notFound, redirect } from "next/navigation";
@@ -102,7 +103,7 @@ export default async function GigsHistoryPage({ params, searchParams }: GigsPage
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-200 pb-12">
-      <main className="mx-auto max-w-4xl p-4 pt-10">
+      <main className="mx-auto max-w-5xl p-4 pt-10 sm:px-6">
         <ProfileHeader username={username} currentPath={`/profile/${username}/gigs`} />
 
         <DiaryFilters
@@ -124,7 +125,7 @@ export default async function GigsHistoryPage({ params, searchParams }: GigsPage
         </div>
 
         {logs && logs.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
             {logs.map((log: DiaryLog) => {
               const event = log.events;
               if (!event) return null;
@@ -132,24 +133,16 @@ export default async function GigsHistoryPage({ params, searchParams }: GigsPage
               return (
                 <div key={log.id} className="flex flex-col gap-1.5">
                   <Link href={`/event/${event.id}`} className="block">
-                    <div className="relative group rounded-md overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-zinc-500 transition-colors cursor-pointer aspect-[2/3]">
-                      {event.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={event.image_url} alt={event.title} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center p-4 text-center bg-zinc-800">
-                          <span className="text-xs text-zinc-500 font-bold">{event.title}</span>
-                        </div>
-                      )}
-
-                      {/* Optional Status indicator if not 'Attended' */}
+                    <div className="relative">
+<Poster event={event} />
+{/* Optional Status indicator if not 'Attended' */}
                       {log.status === "Going" && (
                         <div className="absolute top-1 right-1 bg-neon-cyan text-zinc-900 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">
                           Going
                         </div>
                       )}
                     </div>
-                  </Link>
+</Link>
                   <div className="flex items-center h-4">
                     {log.rating !== null && log.rating > 0 && (
                       <Rating value={log.rating} readonly size={12} />
