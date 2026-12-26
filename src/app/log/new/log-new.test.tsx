@@ -82,4 +82,15 @@ describe("logging an event again", () => {
     expect(db.upsert).toHaveBeenCalledOnce();
     expect(db.upsert.mock.calls[0][0]).not.toHaveProperty("created_at");
   });
+
+  it("drops the rating when the show is marked as Going", async () => {
+    const form = new FormData();
+    form.set("eventId", "event-1");
+    form.set("status", "Going");
+    form.set("rating", "4");
+
+    await expect(createLogEntry(form)).rejects.toThrow("redirect:/profile");
+
+    expect(db.upsert.mock.calls[0][0]).toMatchObject({ status: "Going", rating: null });
+  });
 });
