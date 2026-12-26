@@ -5,6 +5,7 @@ import { Plus, X, Pencil } from "lucide-react";
 import { BestGigsModal, type LogWithEvent } from "./best-gigs-modal";
 import { removeBestGig } from "@/app/profile/[username]/actions";
 import { useRouter } from "next/navigation";
+import { Poster } from "@/components/ui/poster";
 
 export interface BestGigEntry {
   id: string;
@@ -56,7 +57,7 @@ export function BestGigsSection({
   };
 
   return (
-    <div className="mt-2">
+    <div className="mt-4">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-4">
         <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
           Best Gigs
@@ -86,22 +87,7 @@ export function BestGigsSection({
             // Populated slot
             return (
               <div key={i} className="relative group">
-                <div className="rounded-md overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-zinc-500 transition-colors cursor-pointer aspect-[2/3]">
-                  {bestGig.events.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={bestGig.events.image_url}
-                      alt={bestGig.events.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center p-2 text-center bg-zinc-800">
-                      <span className="text-[10px] text-zinc-500 font-bold leading-tight">
-                        {bestGig.events.title}
-                      </span>
-                    </div>
-                  )}
-                </div>
+                <Poster event={bestGig.events} />
 
                 {/* Delete button - shown in edit mode */}
                 {isEditing && isOwnProfile && (
@@ -125,8 +111,8 @@ export function BestGigsSection({
                 onClick={() => handleOpenModal(i)}
                 className="relative group rounded-md overflow-hidden bg-zinc-900/40 border border-zinc-800 border-dashed hover:border-zinc-500 transition-colors cursor-pointer aspect-[2/3] flex items-center justify-center"
               >
-                <div className="w-8 h-8 rounded-full bg-neon-fuchsia text-white flex items-center justify-center glow-fuchsia group-hover:scale-110 transition-transform">
-                  <Plus size={16} strokeWidth={3} />
+                <div className="text-zinc-600 group-hover:text-accent transition-colors">
+                  <Plus size={20} />
                 </div>
               </div>
             );

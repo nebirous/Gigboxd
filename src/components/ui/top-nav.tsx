@@ -23,14 +23,14 @@ export function TopNav() {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 w-full border-b border-zinc-800/50 bg-[#0a0a0a]/95 backdrop-blur supports-[backdrop-filter]:bg-[#0a0a0a]/80">
+      <nav className="sticky top-0 z-50 w-full border-b border-zinc-800/50 bg-zinc-950/95 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/85">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
         
         {/* Logo and Nav Links Container */}
         <div className="flex items-center gap-8">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-bold font-outfit text-white tracking-tight">
+            <span className="text-2xl font-bold font-display text-white tracking-tight">
               Gig<span className="text-neon-fuchsia">boxd</span>
             </span>
           </Link>
