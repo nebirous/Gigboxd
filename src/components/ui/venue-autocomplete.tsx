@@ -21,17 +21,11 @@ interface VenueAutocompleteProps {
 }
 
 export function VenueAutocomplete({ value, onChange, onSelect, placeholder, className, disabled }: VenueAutocompleteProps) {
-  const [query, setQuery] = useState(value);
+  const query = value;
   const [results, setResults] = useState<Venue[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (value !== query) {
-      setQuery(value);
-    }
-  }, [value]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -56,11 +50,9 @@ export function VenueAutocomplete({ value, onChange, onSelect, placeholder, clas
     }, 300);
 
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, isOpen, disabled]);
 
   const handleSelect = (venue: Venue) => {
-    setQuery(venue.name);
     onChange(venue.name);
     setIsOpen(false);
     onSelect(venue);
@@ -75,7 +67,6 @@ export function VenueAutocomplete({ value, onChange, onSelect, placeholder, clas
         value={query}
         disabled={disabled}
         onChange={(e) => {
-          setQuery(e.target.value);
           onChange(e.target.value);
           setIsOpen(true);
         }}

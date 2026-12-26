@@ -1,7 +1,6 @@
+import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import { logout } from "../login/actions";
-import { User } from "lucide-react";
 import { Rating } from "@/components/ui/rating";
 import { BestGigsSection } from "@/components/profile/best-gigs-section";
 import Link from "next/link";
@@ -91,9 +90,9 @@ export default async function ProfilePage() {
               <span className="text-xs text-zinc-500 cursor-pointer uppercase tracking-wider">All</span>
             )}
           </div>
-          {logs && logs.filter((log: any) => !log.events?.is_festival).length > 0 ? (
+          {logs && logs.filter((log: DiaryLog) => !log.events?.is_festival).length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {logs.filter((log: any) => !log.events?.is_festival).slice(0, 4).map((log: any) => {
+              {logs.filter((log: DiaryLog) => !log.events?.is_festival).slice(0, 4).map((log: DiaryLog) => {
                 const event = log.events;
                 if (!event) return null;
 
@@ -113,7 +112,7 @@ export default async function ProfilePage() {
                     </Link>
                     {/* Rating buttons below the poster */}
                     <div className="flex items-center h-4">
-                      {log.rating > 0 && (
+                      {log.rating !== null && log.rating > 0 && (
                         <Rating value={log.rating} readonly size={12} />
                       )}
                     </div>
@@ -141,9 +140,9 @@ export default async function ProfilePage() {
               <span className="text-xs text-zinc-500 cursor-pointer uppercase tracking-wider">All</span>
             )}
           </div>
-          {logs && logs.filter((log: any) => log.events?.is_festival).length > 0 ? (
+          {logs && logs.filter((log: DiaryLog) => log.events?.is_festival).length > 0 ? (
              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {logs.filter((log: any) => log.events?.is_festival).slice(0, 4).map((log: any) => {
+              {logs.filter((log: DiaryLog) => log.events?.is_festival).slice(0, 4).map((log: DiaryLog) => {
                 const event = log.events;
                 if (!event) return null;
 
@@ -163,7 +162,7 @@ export default async function ProfilePage() {
                     </Link>
                     {/* Rating buttons below the poster */}
                     <div className="flex items-center h-4">
-                      {log.rating > 0 && (
+                      {log.rating !== null && log.rating > 0 && (
                         <Rating value={log.rating} readonly size={12} />
                       )}
                     </div>

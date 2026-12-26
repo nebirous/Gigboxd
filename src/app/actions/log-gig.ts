@@ -194,8 +194,10 @@ export async function logGig(formData: FormData) {
     revalidatePath("/profile/[username]", "page");
     revalidatePath("/diary");
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("Action Error logGig:", err);
-    return { error: err.message || "An unexpected error occurred." };
+    // Supabase errors are plain objects with a message, not Error instances.
+    const message = (err as { message?: string } | null)?.message;
+    return { error: message || "An unexpected error occurred." };
   }
 }

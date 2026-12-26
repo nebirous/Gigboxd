@@ -1,10 +1,10 @@
+import type { EventSummary } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { searchFutureEvents, searchPastEvents } from "@/lib/cache";
-import { ArrowLeft, MapPin, Calendar, Music } from "lucide-react";
+import { ArrowLeft, MapPin, Music } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 interface ArtistPageProps {
   params: Promise<{
@@ -97,7 +97,7 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {futureEvents.length > 0 ? (
-              futureEvents.slice(0, 4).map((event: any) => renderEventCard(event))
+              futureEvents.slice(0, 4).map((event: EventSummary) => renderEventCard(event))
             ) : (
               <p className="text-zinc-500 text-sm">No upcoming shows found.</p>
             )}
@@ -114,7 +114,7 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {pastEvents.length > 0 ? (
-              pastEvents.slice(0, 6).map((event: any) => renderEventCard(event))
+              pastEvents.slice(0, 6).map((event: EventSummary) => renderEventCard(event))
             ) : (
               <p className="text-zinc-500 text-sm">No past setlists found.</p>
             )}
@@ -125,7 +125,7 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
   );
 }
 
-function renderEventCard(event: any) {
+function renderEventCard(event: EventSummary) {
   const venueName = event.venues?.name || "Unknown Venue";
   const city = event.venues?.city;
   const location = city ? `${venueName}, ${city}` : venueName;

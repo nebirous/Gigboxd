@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Rating } from "@/components/ui/rating";
 import { Button } from "@/components/ui/button";
 import { createLogEntry } from "./actions";
-import { Calendar, CheckCircle2, MapPin } from "lucide-react";
+import { Calendar, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
 export interface SavedLog {

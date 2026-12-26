@@ -25,14 +25,6 @@ export function DiaryFilters({
   const [search, setSearch] = useState(initialSearch);
   const debouncedSearch = useDebounce(search, 300);
 
-  useEffect(() => {
-    // When the debounced search changes, update the URL
-    if (debouncedSearch !== initialSearch) {
-      updateUrl("search", debouncedSearch);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch]);
-
   const updateUrl = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
     if (value && value !== "all" && value !== "") {
@@ -45,6 +37,14 @@ export function DiaryFilters({
 
     router.push(`${pathname}?${params.toString()}`);
   };
+
+  useEffect(() => {
+    // When the debounced search changes, update the URL
+    if (debouncedSearch !== initialSearch) {
+      updateUrl("search", debouncedSearch);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch]);
 
   return (
     <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8 flex flex-col sm:flex-row gap-4 items-center">

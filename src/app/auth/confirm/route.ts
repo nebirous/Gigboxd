@@ -1,12 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { toLocalPath } from "@/lib/safe-path";
 
 function getSafeDestination(value: string | null, request: NextRequest) {
   if (!value) return "/profile";
 
-  if (value.startsWith("/") && !value.startsWith("//")) {
-    return value;
+  if (value.startsWith("/")) {
+    return toLocalPath(value);
   }
 
   try {
@@ -22,7 +23,7 @@ function getSafeDestination(value: string | null, request: NextRequest) {
       return getSafeDestination(nestedNext, request);
     }
 
-    return `${destination.pathname}${destination.search}`;
+    return toLocalPath(`${destination.pathname}${destination.search}`);
   } catch {
     return "/profile";
   }

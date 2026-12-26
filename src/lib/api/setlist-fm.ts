@@ -15,6 +15,22 @@ function getHeaders(): HeadersInit {
   };
 }
 
+interface RawSetlist {
+  id: string;
+  eventDate?: string;
+  artist?: { name?: string };
+  venue?: {
+    name?: string;
+    city?: {
+      name?: string;
+      country?: { name?: string };
+      coords?: { lat?: number | string; long?: number | string };
+    };
+  };
+  sets?: { set?: { encore?: number; song?: { name?: string }[] }[] };
+  tour?: { name?: string };
+}
+
 export interface SetlistSong {
   name: string;
   encore?: boolean;
@@ -111,7 +127,7 @@ export async function getSetlistById(
 /**
  * Normalize a raw Setlist.fm API response into our standard format.
  */
-function normalizeSetlist(raw: any): SetlistEvent {
+function normalizeSetlist(raw: RawSetlist): SetlistEvent {
   // Setlist.fm dates are in "dd-MM-yyyy" format
   const rawDate = raw.eventDate || "";
   const [day, month, year] = rawDate.split("-");
@@ -142,8 +158,8 @@ function normalizeSetlist(raw: any): SetlistEvent {
           name: venue.name || "",
           city: city?.name || "",
           country: city?.country?.name || "",
-          latitude: city?.coords?.lat ? parseFloat(city.coords.lat) : null,
-          longitude: city?.coords?.long ? parseFloat(city.coords.long) : null,
+          latitude: city?.coords?.lat ? Number(city.coords.lat) : null,
+          longitude: city?.coords?.long ? Number(city.coords.long) : null,
         }
       : null,
     setlist: songs,

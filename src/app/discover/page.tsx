@@ -1,10 +1,18 @@
 "use client";
 
+import type { ArtistSummary, EventSummary, VenueSummary } from "@/lib/types";
+import type { SVGProps } from "react";
 import { useState, useEffect } from "react";
 import { Search as SearchIcon, Music, Calendar, ArrowRight, WifiOff } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+
+// The events route returns database rows, or raw Ticketmaster events if caching failed.
+type FoundEvent = Omit<EventSummary, "venues"> & {
+  ticketmaster_id?: string;
+  venues?: VenueSummary | VenueSummary[] | null;
+};
 
 type SearchResultItem = {
   type: "artist" | "event";
@@ -55,7 +63,7 @@ export default function DiscoverPage() {
 
         // Format Artists
         if (artistsData.artists) {
-          artistsData.artists.slice(0, 5).forEach((artist: any) => {
+          artistsData.artists.slice(0, 5).forEach((artist: ArtistSummary) => {
             combinedResults.push({
               type: "artist",
               id: artist.spotify_id || artist.id,
@@ -69,7 +77,7 @@ export default function DiscoverPage() {
 
         // Format Events
         if (eventsData.events) {
-          eventsData.events.slice(0, 10).forEach((event: any) => {
+          eventsData.events.slice(0, 10).forEach((event: FoundEvent) => {
             // Local fallback if structure is different
             const venueName = Array.isArray(event.venues)
               ? event.venues[0]?.name
@@ -211,7 +219,7 @@ export default function DiscoverPage() {
 }
 
 // Helper icon component since 'User' was conflicting with imported type somewhere else
-function UserIcon(props: any) {
+function UserIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
