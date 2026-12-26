@@ -1,13 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-function getSafeNextPath(value: string | null) {
-  return value?.startsWith("/") && !value.startsWith("//") ? value : "/profile";
-}
+import { toLocalPath } from "@/lib/safe-path";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const nextPath = getSafeNextPath(request.nextUrl.searchParams.get("next"));
+  const nextPath = toLocalPath(request.nextUrl.searchParams.get("next"));
   const response = NextResponse.redirect(new URL(nextPath, request.url));
 
   const supabase = createServerClient(
