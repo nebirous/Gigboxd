@@ -39,7 +39,6 @@ export async function createLogEntry(formData: FormData) {
         status: status,
         rating: rating,
         review_text: reviewText || null,
-        created_at: new Date().toISOString(),
       },
       { onConflict: "user_id,event_id" }
     );
