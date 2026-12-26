@@ -74,7 +74,7 @@ export function Rating({ value, onChange, readonly = false, size = 28 }: RatingP
             {isActive && (
               <div
                 className={clsx(
-                  "absolute top-0 left-0 overflow-hidden text-neon-cyan drop-shadow-[0_0_8px_rgba(34,211,238,0.5)] transition-all",
+                  "absolute top-0 left-0 overflow-hidden text-neon-cyan transition-all",
                 )}
                 style={{ width: isHalf ? "50%" : "100%" }}
               >

@@ -112,7 +112,7 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
             )}
           </div>
           <div className="flex flex-col pb-1">
-            <h2 className="text-2xl font-bold text-white font-outfit">
+            <h2 className="text-3xl font-semibold text-white font-display">
               {profile.full_name || profile.username}
             </h2>
             <div className="flex items-center gap-2 mt-1">
@@ -144,23 +144,23 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
         {/* Stats aligned to the right (Letterboxd style) */}
         <div className="flex items-center gap-4 sm:gap-6 md:gap-8 pb-1 flex-wrap justify-center sm:justify-end">
           <div className="text-center">
-            <span className="block text-xl font-bold text-white leading-none mb-1">{concertsCount}</span>
+            <span className="block text-2xl font-display text-white leading-none mb-1">{concertsCount}</span>
             <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Concerts</span>
           </div>
           <div className="text-center">
-            <span className="block text-xl font-bold text-white leading-none mb-1">{bandsCount}</span>
+            <span className="block text-2xl font-display text-white leading-none mb-1">{bandsCount}</span>
             <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Bands</span>
           </div>
           <div className="text-center">
-            <span className="block text-xl font-bold text-white leading-none mb-1">{festivalsCount}</span>
+            <span className="block text-2xl font-display text-white leading-none mb-1">{festivalsCount}</span>
             <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Festivals</span>
           </div>
           <div className="text-center hidden sm:block">
-            <span className="block text-xl font-bold text-white leading-none mb-1">{followersCount ?? 0}</span>
+            <span className="block text-2xl font-display text-white leading-none mb-1">{followersCount ?? 0}</span>
             <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Followers</span>
           </div>
           <div className="text-center hidden sm:block">
-            <span className="block text-xl font-bold text-white leading-none mb-1">{followingCount ?? 0}</span>
+            <span className="block text-2xl font-display text-white leading-none mb-1">{followingCount ?? 0}</span>
             <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Following</span>
           </div>
         </div>
