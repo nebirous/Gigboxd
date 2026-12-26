@@ -6,6 +6,30 @@
  * Docs: https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/
  */
 
+interface RawImage {
+  url: string;
+  ratio?: string;
+  width?: number;
+}
+
+interface RawEvent {
+  id: string;
+  name: string;
+  dates?: { start?: { localDate?: string } };
+  images?: RawImage[];
+  classifications?: { genre?: { name?: string }; subGenre?: { name?: string } }[];
+  _embedded?: {
+    venues?: {
+      id: string;
+      name: string;
+      city?: { name?: string };
+      country?: { name?: string };
+      location?: { latitude?: string; longitude?: string };
+    }[];
+    attractions?: { name: string }[];
+  };
+}
+
 export interface TicketmasterEvent {
   ticketmaster_id: string;
   title: string;
@@ -58,7 +82,7 @@ export async function searchEvents(
     }
 
     const events: TicketmasterEvent[] = data._embedded.events.map(
-      (event: any) => {
+      (event: RawEvent) => {
         const venue = event._embedded?.venues?.[0];
         const attractions = event._embedded?.attractions || [];
 
@@ -81,10 +105,10 @@ export async function searchEvents(
                 ticketmaster_id: venue.id,
               }
             : null,
-          artists: attractions.map((a: any) => a.name),
+          artists: attractions.map((a) => a.name),
           is_festival:
             event.classifications?.some(
-              (c: any) => c.subGenre?.name === "Festival" || c.genre?.name === "Festival"
+              (c) => c.subGenre?.name === "Festival" || c.genre?.name === "Festival"
             ) || false,
         };
       }
@@ -119,7 +143,7 @@ export async function getEventById(
       return null;
     }
 
-    const event = await response.json();
+    const event: RawEvent = await response.json();
     const venue = event._embedded?.venues?.[0];
     const attractions = event._embedded?.attractions || [];
 
@@ -142,10 +166,10 @@ export async function getEventById(
             ticketmaster_id: venue.id,
           }
         : null,
-      artists: attractions.map((a: any) => a.name),
+      artists: attractions.map((a) => a.name),
       is_festival:
         event.classifications?.some(
-          (c: any) => c.subGenre?.name === "Festival" || c.genre?.name === "Festival"
+          (c) => c.subGenre?.name === "Festival" || c.genre?.name === "Festival"
         ) || false,
     };
   } catch (error) {
@@ -157,7 +181,7 @@ export async function getEventById(
 /**
  * Pick the highest-quality 16:9 image from Ticketmaster's image array.
  */
-function getBestImage(images: any[] | undefined): string | null {
+function getBestImage(images: RawImage[] | undefined): string | null {
   if (!images || images.length === 0) return null;
 
   // Prefer 16_9 ratio images, sorted by width descending

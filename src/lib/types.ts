@@ -1,0 +1,39 @@
+export interface VenueSummary {
+  id?: string;
+  name: string;
+  city: string;
+  country: string;
+}
+
+export interface EventArtistLink {
+  artist_id: string;
+  is_headliner?: boolean;
+  artists?: { id: string; name: string } | null;
+}
+
+export interface EventSummary {
+  id: string;
+  title: string;
+  date: string;
+  image_url: string | null;
+  is_festival: boolean;
+  venues?: VenueSummary | null;
+  event_artists?: EventArtistLink[];
+}
+
+export interface ArtistSummary {
+  id: string;
+  spotify_id?: string;
+  name: string;
+  image_url: string | null;
+}
+
+export interface DiaryLog {
+  id: string;
+  event_id: string;
+  status: "Attended" | "Going";
+  rating: number | null;
+  review_text: string | null;
+  created_at: string;
+  events: EventSummary | null;
+}

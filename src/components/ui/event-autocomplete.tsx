@@ -34,17 +34,11 @@ interface EventAutocompleteProps {
 }
 
 export function EventAutocomplete({ value, onChange, onSelect, placeholder, className, disabled }: EventAutocompleteProps) {
-  const [query, setQuery] = useState(value);
+  const query = value;
   const [results, setResults] = useState<EventMatch[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (value !== query) {
-      setQuery(value);
-    }
-  }, [value]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -61,7 +55,7 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
       if (query.trim().length >= 2 && isOpen && !disabled) {
         setIsLoading(true);
         const data = await searchEvents(query);
-        setResults(data as any);
+        setResults(data as unknown as EventMatch[]);
         setIsLoading(false);
       } else {
         setResults([]);
@@ -69,11 +63,9 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
     }, 300);
 
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, isOpen, disabled]);
 
   const handleSelect = (eventMatch: EventMatch) => {
-    setQuery(eventMatch.title);
     onChange(eventMatch.title);
     setIsOpen(false);
     onSelect(eventMatch);
@@ -91,7 +83,6 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
         value={query}
         disabled={disabled}
         onChange={(e) => {
-          setQuery(e.target.value);
           onChange(e.target.value);
           setIsOpen(true);
         }}
