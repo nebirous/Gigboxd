@@ -39,11 +39,20 @@ export async function searchArtist(query: string): Promise<MusicBrainzArtist[]> 
     // Escape Lucene syntax so names such as "AC/DC" or "!!!" are searched literally.
     const literal = query.trim().replace(/[+\-&|!(){}\[\]^"~*?:\\/]/g, "\\$&");
     const params = new URLSearchParams({ query: literal, fmt: "json", limit: "10" });
-    const response = await fetch(`https://musicbrainz.org/ws/2/artist?${params}`, {
-      headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-      signal: AbortSignal.timeout(8000),
-      next: { revalidate: 86400 },
-    });
+    const request = () =>
+      fetch(`https://musicbrainz.org/ws/2/artist?${params}`, {
+        headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+        next: { revalidate: 86400 },
+      });
+
+    let response = await request();
+    if (response.status === 503) {
+      // The service answers 503 when busy: try once more, keeping the rate limit.
+      nextSlot = Math.max(nextSlot, Date.now() + 2 * MIN_INTERVAL_MS);
+      await new Promise((resolve) => setTimeout(resolve, MIN_INTERVAL_MS));
+      response = await request();
+    }
 
     if (!response.ok) {
       console.error(`MusicBrainz search failed: ${response.status}`);
