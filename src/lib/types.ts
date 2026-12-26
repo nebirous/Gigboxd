@@ -23,7 +23,7 @@ export interface EventSummary {
 
 export interface ArtistSummary {
   id: string;
-  spotify_id?: string;
+  disambiguation?: string | null;
   name: string;
   image_url: string | null;
 }

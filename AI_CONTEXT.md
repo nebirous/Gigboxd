@@ -55,7 +55,7 @@ This document provides a comprehensive overview of the Gigboxd codebase for AI c
 │   │   └── log-gig-modal.tsx # Main logging interface
 │   ├── hooks/           # Custom React hooks
 │   ├── lib/             # Core logic and API clients
-│   │   ├── api/         # Third-party API wrappers (Ticketmaster, Spotify, Setlist.fm)
+│   │   ├── api/         # Third-party API wrappers (Ticketmaster, MusicBrainz, Setlist.fm)
 │   │   └── cache.ts     # Caching logic for API responses
 │   └── utils/           # Helper functions
 └── .context/            # Detailed product and architecture specifications
@@ -66,7 +66,7 @@ This document provides a comprehensive overview of the Gigboxd codebase for AI c
 ## 5. Database Schema
 Defined in `schema.sql`. Core tables:
 - `profiles`: User profiles linked to Supabase Auth.
-- `artists`: Artist metadata (Primary key: `spotify_id`).
+- `artists`: Artist metadata (own `id`; `mbid` links to MusicBrainz).
 - `venues`: Concert venues.
 - `events`: Specific concerts or festivals.
 - `event_artists`: Many-to-many relationship linking artists to events.
@@ -78,7 +78,7 @@ Defined in `schema.sql`. Core tables:
 
 ## 6. API Integrations & Data Flow
 Gigboxd uses a **Lazy-Loading (Search-Driven) Caching** strategy:
-1. **Spotify API**: The "Rosetta Stone" for artist metadata and images (`spotify_id`).
+1. **MusicBrainz API**: artist catalogue (CC0 core data only; 1 request/second).
 2. **Setlist.fm API**: Primary source for historical data and community-validated setlists.
 3. **Ticketmaster API**: Primary source for future events and tour imagery.
 

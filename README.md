@@ -43,7 +43,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Environment
 
 `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-Caching results from Spotify, Ticketmaster and Setlist.fm also needs `SUPABASE_SECRET_KEY`
+Saving artists from MusicBrainz (no API key; free for non-commercial use only) and
+caching Ticketmaster and Setlist.fm results also needs `SUPABASE_SECRET_KEY`
 (server only, never prefix it with `NEXT_PUBLIC_`).
 
 ## Database

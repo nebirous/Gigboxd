@@ -14,16 +14,9 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { searchArtist as spotifySearchArtist, getArtistById } from "./api/spotify";
+import { searchArtist as musicBrainzSearch } from "./api/musicbrainz";
 import { searchEvents as tmSearchEvents } from "./api/ticketmaster";
 import { searchSetlists as sfSearchSetlists } from "./api/setlist-fm";
-
-const STALE_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-
-function isStale(lastUpdated: string | null): boolean {
-  if (!lastUpdated) return true;
-  return Date.now() - new Date(lastUpdated).getTime() > STALE_THRESHOLD_MS;
-}
 
 // ─── Venues ────────────────────────────────────────────────────────
 
@@ -64,88 +57,55 @@ async function findOrCreateVenue(
 
 // ─── Artist Cache ──────────────────────────────────────────────────
 
-export async function getCachedArtist(spotifyId: string) {
-  const supabase = await createClient();
-
-  // Phase 1: Check local DB
-  const { data: artist } = await supabase
-    .from("artists")
-    .select("*")
-    .eq("spotify_id", spotifyId)
-    .single();
-
-  if (artist && !isStale(artist.last_updated)) {
-    return artist; // Fresh cache hit
-  }
-
-  const writer = createAdminClient();
-  if (!writer) return artist;
-
-  // Phase 2: Fetch from Spotify
-  const spotifyData = await getArtistById(spotifyId);
-  if (!spotifyData) return artist; // Return stale data rather than nothing
-
-  // Phase 3: Upsert to DB and return
-  const { data: upserted } = await writer
-    .from("artists")
-    .upsert(
-      {
-        spotify_id: spotifyData.spotify_id,
-        name: spotifyData.name,
-        image_url: spotifyData.image_url,
-        genres: spotifyData.genres,
-        last_updated: new Date().toISOString(),
-      },
-      { onConflict: "spotify_id" }
-    )
-    .select()
-    .single();
-
-  return upserted || artist;
-}
-
 /**
- * Search artists — checks DB first, then falls back to Spotify API.
+ * Search artists — checks DB first, then falls back to MusicBrainz.
  */
 export async function searchArtists(query: string) {
   const supabase = await createClient();
 
   // Phase 1: Check local DB for matching artists
-  const { data: localArtists } = await supabase
+  const { data } = await supabase
     .from("artists")
     .select("*")
     .ilike("name", `%${query}%`)
     .limit(10);
+  const local = data || [];
 
-  if (localArtists && localArtists.length >= 3) {
-    return localArtists; // Enough local results
-  }
+  if (local.length >= 3) return local; // Enough local results
 
   const writer = createAdminClient();
-  if (!writer) return localArtists || [];
+  if (!writer) return local;
 
-  // Phase 2: Fetch from Spotify
-  const spotifyResults = await spotifySearchArtist(query);
+  // Phase 2: Fetch from MusicBrainz
+  const found = await musicBrainzSearch(query);
+  if (found.length === 0) return local;
 
-  if (spotifyResults.length === 0) {
-    return localArtists || [];
+  // Phase 3: A band a user typed in gets its MBID instead of a duplicate row
+  const { data: known } = await writer
+    .from("artists")
+    .select("mbid")
+    .in("mbid", found.map((a) => a.mbid));
+  const taken = new Set((known || []).map((a) => a.mbid));
+
+  for (const row of local.filter((a) => !a.mbid)) {
+    const match = found.find((a) => a.name.toLowerCase() === row.name.toLowerCase() && !taken.has(a.mbid));
+    if (!match) continue;
+    taken.add(match.mbid);
+    await writer.from("artists").update({ mbid: match.mbid, disambiguation: match.disambiguation }).eq("id", row.id);
   }
 
-  // Phase 3: Upsert all results to DB
-  const upsertData = spotifyResults.map((a) => ({
-    spotify_id: a.spotify_id,
-    name: a.name,
-    image_url: a.image_url,
-    genres: a.genres,
-    last_updated: new Date().toISOString(),
-  }));
-
-  const { data: upserted } = await writer
+  const { data: saved } = await writer
     .from("artists")
-    .upsert(upsertData, { onConflict: "spotify_id" })
+    .upsert(
+      found.map((a) => ({ ...a, last_updated: new Date().toISOString() })),
+      { onConflict: "mbid" }
+    )
     .select();
 
-  return upserted || localArtists || [];
+  if (!saved) return local;
+
+  const savedIds = new Set(saved.map((a) => a.id));
+  return [...saved, ...local.filter((a) => !savedIds.has(a.id))].slice(0, 10);
 }
 
 // ─── Event Cache (Future — Ticketmaster) ───────────────────────────

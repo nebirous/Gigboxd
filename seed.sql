@@ -4,10 +4,10 @@
 -- Make sure to avoid running this on your production database more than once without truncating tables first if UUIDs match.
 
 -- 1. Insert Mock Artists
-INSERT INTO public.artists (id, spotify_id, name, image_url, genres) VALUES
-('a1111111-1111-1111-1111-111111111111', '4Z8W4fZZB5yA23XkE73fbb', 'Radiohead', 'https://i.scdn.co/image/ab6761610000e5ebb1c4b76e23415c9f2024b06b', ARRAY['alternative rock', 'art rock', 'melancholy']),
-('a2222222-2222-2222-2222-222222222222', '6M2wZ9GZgrQXHCFfjv46we', 'Dua Lipa', 'https://i.scdn.co/image/ab6761610000e5eb4293f9c3f4e15777bd3652f1', ARRAY['dance pop', 'pop', 'uk pop']),
-('a3333333-3333-3333-3333-333333333333', '2YZyLoL8N0Wb9xBt1NhZWg', 'Kendrick Lamar', 'https://i.scdn.co/image/ab6761610000e5eb437b9e2a82505b3d93ff1022', ARRAY['conscious hip hop', 'hip hop', 'rap'])
+INSERT INTO public.artists (id, name) VALUES
+('a1111111-1111-1111-1111-111111111111', 'Radiohead'),
+('a2222222-2222-2222-2222-222222222222', 'Dua Lipa'),
+('a3333333-3333-3333-3333-333333333333', 'Kendrick Lamar')
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. Insert Mock Venues
