@@ -52,11 +52,6 @@ export function BestGigsModal({
     return () => window.removeEventListener("keydown", handleEsc);
   }, [isOpen, onClose]);
 
-  // Reset search when modal opens
-  useEffect(() => {
-    if (isOpen) setSearchQuery("");
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   // Filter logs that haven't already been selected as best gigs (except the current position slot)

@@ -1,13 +1,8 @@
 import { headers } from "next/headers";
-
-const DEFAULT_AUTH_DESTINATION = "/profile";
+import { toLocalPath } from "@/lib/safe-path";
 
 export function getSafeAuthDestination(value: FormDataEntryValue | null | undefined) {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
-    return DEFAULT_AUTH_DESTINATION;
-  }
-
-  return value;
+  return toLocalPath(value);
 }
 
 export async function getAuthCallbackUrl(nextPath: string) {

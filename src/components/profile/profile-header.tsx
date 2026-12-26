@@ -1,3 +1,4 @@
+import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { User } from "lucide-react";
 import Link from "next/link";
@@ -75,13 +76,13 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
   const uniqueArtistIds = new Set<string>();
 
   if (logs) {
-    logs.forEach((log: any) => {
+    logs.forEach((log: DiaryLog) => {
       concertsCount++;
       if (log.events?.is_festival) {
         festivalsCount++;
       }
       if (log.events?.event_artists) {
-        log.events.event_artists.forEach((ea: any) => {
+        log.events.event_artists.forEach((ea) => {
           if (ea.artist_id) uniqueArtistIds.add(ea.artist_id);
         });
       }

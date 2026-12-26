@@ -1,3 +1,4 @@
+import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -124,7 +125,7 @@ export default async function GigsHistoryPage({ params, searchParams }: GigsPage
 
         {logs && logs.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            {logs.map((log: any) => {
+            {logs.map((log: DiaryLog) => {
               const event = log.events;
               if (!event) return null;
 
@@ -150,7 +151,7 @@ export default async function GigsHistoryPage({ params, searchParams }: GigsPage
                     </div>
                   </Link>
                   <div className="flex items-center h-4">
-                    {log.rating > 0 && (
+                    {log.rating !== null && log.rating > 0 && (
                       <Rating value={log.rating} readonly size={12} />
                     )}
                   </div>

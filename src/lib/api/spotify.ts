@@ -39,6 +39,13 @@ async function getAccessToken(): Promise<string> {
   return cachedToken.token;
 }
 
+interface RawArtist {
+  id: string;
+  name: string;
+  images?: { url: string }[];
+  genres?: string[];
+}
+
 export interface SpotifyArtist {
   spotify_id: string;
   name: string;
@@ -73,7 +80,7 @@ export async function searchArtist(query: string): Promise<SpotifyArtist[]> {
 
     const data = await response.json();
 
-    return (data.artists?.items || []).map((artist: any) => ({
+    return (data.artists?.items || []).map((artist: RawArtist) => ({
       spotify_id: artist.id,
       name: artist.name,
       image_url: artist.images?.[0]?.url || null,

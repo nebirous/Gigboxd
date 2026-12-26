@@ -19,19 +19,11 @@ interface ArtistAutocompleteProps {
 }
 
 export function ArtistAutocomplete({ value, onChange, placeholder, className, disabled }: ArtistAutocompleteProps) {
-  const [query, setQuery] = useState(value);
+  const query = value;
   const [results, setResults] = useState<Artist[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  // Sync internal query state with external value if it changes (without triggering onChange loop)
-  useEffect(() => {
-    if (value !== query) {
-      setQuery(value);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
 
   // Handle outside click to close dropdown
   useEffect(() => {
@@ -58,11 +50,9 @@ export function ArtistAutocomplete({ value, onChange, placeholder, className, di
     }, 300);
 
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, isOpen]);
+  }, [query, isOpen, disabled]);
 
   const handleSelect = (artistName: string) => {
-    setQuery(artistName);
     onChange(artistName);
     setIsOpen(false);
   };
@@ -77,7 +67,6 @@ export function ArtistAutocomplete({ value, onChange, placeholder, className, di
         disabled={disabled}
         onChange={(e) => {
           const val = e.target.value;
-          setQuery(val);
           onChange(val);
           setIsOpen(true);
         }}
