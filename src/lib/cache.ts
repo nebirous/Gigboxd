@@ -7,9 +7,13 @@
  * Phase 3: Normalize, save to DB, and return
  *
  * This ensures we only hit rate-limited APIs for NEW searches.
+ *
+ * Reads use the visitor's session; catalogue writes need the server's secret
+ * key. Without it, searches only return what is already in the database.
  */
 
 import { createClient } from "@/utils/supabase/server";
+import { createAdminClient } from "@/utils/supabase/admin";
 import { searchArtist as spotifySearchArtist, getArtistById } from "./api/spotify";
 import { searchEvents as tmSearchEvents } from "./api/ticketmaster";
 import { searchSetlists as sfSearchSetlists } from "./api/setlist-fm";
@@ -19,6 +23,43 @@ const STALE_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 function isStale(lastUpdated: string | null): boolean {
   if (!lastUpdated) return true;
   return Date.now() - new Date(lastUpdated).getTime() > STALE_THRESHOLD_MS;
+}
+
+// ─── Venues ────────────────────────────────────────────────────────
+
+interface FetchedVenue {
+  name: string;
+  city: string;
+  country: string;
+  latitude: number | null;
+  longitude: number | null;
+  ticketmaster_id?: string;
+}
+
+/** Matches a venue the same way the database's unique index does: ignoring case. */
+async function findOrCreateVenue(
+  writer: NonNullable<ReturnType<typeof createAdminClient>>,
+  venue: FetchedVenue,
+): Promise<string | null> {
+  const exact = (value: string) => value.trim().replace(/[\\%_]/g, "\\$&");
+  const find = () =>
+    writer
+      .from("venues")
+      .select("id")
+      .ilike("name", exact(venue.name))
+      .ilike("city", exact(venue.city))
+      .ilike("country", exact(venue.country))
+      .limit(1);
+
+  const { data: existing } = await find();
+  if (existing?.[0]) return existing[0].id;
+
+  const { data: inserted } = await writer.from("venues").insert(venue).select("id").single();
+  if (inserted) return inserted.id;
+
+  // Another request may have inserted it in the meantime.
+  const { data: raced } = await find();
+  return raced?.[0]?.id ?? null;
 }
 
 // ─── Artist Cache ──────────────────────────────────────────────────
@@ -37,12 +78,15 @@ export async function getCachedArtist(spotifyId: string) {
     return artist; // Fresh cache hit
   }
 
+  const writer = createAdminClient();
+  if (!writer) return artist;
+
   // Phase 2: Fetch from Spotify
   const spotifyData = await getArtistById(spotifyId);
   if (!spotifyData) return artist; // Return stale data rather than nothing
 
   // Phase 3: Upsert to DB and return
-  const { data: upserted } = await supabase
+  const { data: upserted } = await writer
     .from("artists")
     .upsert(
       {
@@ -77,6 +121,9 @@ export async function searchArtists(query: string) {
     return localArtists; // Enough local results
   }
 
+  const writer = createAdminClient();
+  if (!writer) return localArtists || [];
+
   // Phase 2: Fetch from Spotify
   const spotifyResults = await spotifySearchArtist(query);
 
@@ -93,12 +140,12 @@ export async function searchArtists(query: string) {
     last_updated: new Date().toISOString(),
   }));
 
-  const { data: upserted } = await supabase
+  const { data: upserted } = await writer
     .from("artists")
     .upsert(upsertData, { onConflict: "spotify_id" })
     .select();
 
-  return upserted || spotifyResults;
+  return upserted || localArtists || [];
 }
 
 // ─── Event Cache (Future — Ticketmaster) ───────────────────────────
@@ -119,6 +166,9 @@ export async function searchFutureEvents(query: string) {
     return localEvents;
   }
 
+  const writer = createAdminClient();
+  if (!writer) return localEvents || [];
+
   // Phase 2: Fetch from Ticketmaster
   const { events: tmEvents } = await tmSearchEvents(query);
 
@@ -133,26 +183,10 @@ export async function searchFutureEvents(query: string) {
     let venueId: string | null = null;
 
     if (tmEvent.venue) {
-      const { data: venue } = await supabase
-        .from("venues")
-        .upsert(
-          {
-            name: tmEvent.venue.name,
-            city: tmEvent.venue.city,
-            country: tmEvent.venue.country,
-            latitude: tmEvent.venue.latitude,
-            longitude: tmEvent.venue.longitude,
-            ticketmaster_id: tmEvent.venue.ticketmaster_id,
-          },
-          { onConflict: "ticketmaster_id" }
-        )
-        .select("id")
-        .single();
-
-      venueId = venue?.id || null;
+      venueId = await findOrCreateVenue(writer, tmEvent.venue);
     }
 
-    const { data: event } = await supabase
+    const { data: event } = await writer
       .from("events")
       .upsert(
         {
@@ -193,6 +227,9 @@ export async function searchPastEvents(artistName: string) {
     return localEvents;
   }
 
+  const writer = createAdminClient();
+  if (!writer) return localEvents || [];
+
   // Phase 2: Fetch from Setlist.fm
   const { setlists } = await sfSearchSetlists(artistName);
 
@@ -207,58 +244,10 @@ export async function searchPastEvents(artistName: string) {
     let venueId: string | null = null;
 
     if (setlist.venue) {
-      // Use a composite lookup since Setlist.fm doesn't provide a unique venue ID
-      const { data: venue } = await supabase
-        .from("venues")
-        .upsert(
-          {
-            name: setlist.venue.name,
-            city: setlist.venue.city,
-            country: setlist.venue.country,
-            latitude: setlist.venue.latitude,
-            longitude: setlist.venue.longitude,
-          },
-          {
-            onConflict: "name,city,country",
-            ignoreDuplicates: false,
-          }
-        )
-        .select("id")
-        .single();
-
-      // Fallback: if upsert fails (no unique constraint on name+city+country), try insert
-      if (!venue) {
-        const { data: existing } = await supabase
-          .from("venues")
-          .select("id")
-          .eq("name", setlist.venue.name)
-          .eq("city", setlist.venue.city)
-          .eq("country", setlist.venue.country)
-          .single();
-
-        venueId = existing?.id || null;
-
-        if (!venueId) {
-          const { data: inserted } = await supabase
-            .from("venues")
-            .insert({
-              name: setlist.venue.name,
-              city: setlist.venue.city,
-              country: setlist.venue.country,
-              latitude: setlist.venue.latitude,
-              longitude: setlist.venue.longitude,
-            })
-            .select("id")
-            .single();
-
-          venueId = inserted?.id || null;
-        }
-      } else {
-        venueId = venue.id;
-      }
+      venueId = await findOrCreateVenue(writer, setlist.venue);
     }
 
-    const { data: event } = await supabase
+    const { data: event } = await writer
       .from("events")
       .upsert(
         {

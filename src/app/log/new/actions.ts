@@ -19,7 +19,7 @@ export async function createLogEntry(formData: FormData) {
   const rawRating = formData.get("rating") as string;
   const reviewText = formData.get("reviewText") as string;
 
-  const rating = rawRating ? parseFloat(rawRating) : null;
+  const rating = status !== "Going" && rawRating ? parseFloat(rawRating) : null;
 
   if (!eventId || !["Attended", "Going"].includes(status)) {
     redirect("/discover");

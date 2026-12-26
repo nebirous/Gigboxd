@@ -38,6 +38,9 @@ CREATE TABLE public.venues (
   ticketmaster_id TEXT UNIQUE
 );
 
+CREATE UNIQUE INDEX venues_identity_unique
+  ON public.venues (lower(btrim(name)), lower(btrim(city)), lower(btrim(country)));
+
 -- Events (Concerts/Festivals)
 CREATE TABLE public.events (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
@@ -68,7 +71,9 @@ CREATE TABLE public.logs (
   rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
   review_text TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
-  UNIQUE(user_id, event_id)
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+  UNIQUE(user_id, event_id),
+  CONSTRAINT logs_going_without_rating CHECK (status = 'Attended' OR rating IS NULL)
 );
 
 -- Follows (Social Graph)
@@ -113,14 +118,12 @@ CREATE POLICY "Public read access for venues." ON public.venues FOR SELECT USING
 CREATE POLICY "Public read access for events." ON public.events FOR SELECT USING (true);
 CREATE POLICY "Public read access for event_artists." ON public.event_artists FOR SELECT USING (true);
 
--- Allow authenticated users to insert dynamically created venues, events, artists
-CREATE POLICY "Users can insert venues." ON public.venues FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "Users can insert events." ON public.events FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "Users can insert artists." ON public.artists FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "Users can insert event_artists." ON public.event_artists FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+-- Catalogue writes go through public.log_gig() or the server's secret key.
 
 -- Logs: Public read, User write
-CREATE POLICY "Public read access for logs." ON public.logs FOR SELECT USING (true);
+CREATE POLICY "Logs are visible to their owner or for public profiles." ON public.logs FOR SELECT
+  USING (user_id = (SELECT auth.uid())
+    OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = logs.user_id AND p.is_public));
 CREATE POLICY "Users can insert own logs." ON public.logs FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Users can update own logs." ON public.logs FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete own logs." ON public.logs FOR DELETE USING (auth.uid() = user_id);
@@ -131,7 +134,9 @@ CREATE POLICY "Users can follow others." ON public.follows FOR INSERT WITH CHECK
 CREATE POLICY "Users can unfollow." ON public.follows FOR DELETE USING (auth.uid() = follower_id);
 
 -- Best Gigs: Public read, owners can manage their pinned events
-CREATE POLICY "Public read access for best_gigs." ON public.best_gigs FOR SELECT USING (true);
+CREATE POLICY "Best gigs are visible to their owner or for public profiles." ON public.best_gigs FOR SELECT
+  USING (user_id = (SELECT auth.uid())
+    OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = best_gigs.user_id AND p.is_public));
 CREATE POLICY "Users can insert own best_gigs." ON public.best_gigs FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Users can update own best_gigs." ON public.best_gigs FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete own best_gigs." ON public.best_gigs FOR DELETE USING (auth.uid() = user_id);
@@ -181,3 +186,73 @@ CREATE TRIGGER on_auth_user_created
 CREATE TRIGGER on_profile_updated
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW EXECUTE PROCEDURE public.set_profile_updated_at();
+
+CREATE TRIGGER on_log_updated
+  BEFORE UPDATE ON public.logs
+  FOR EACH ROW EXECUTE PROCEDURE public.set_profile_updated_at();
+
+-- Log a gig (venue, event, log, bands) in a single transaction.
+CREATE FUNCTION public.log_gig(
+  p_title text, p_date date, p_image_url text,
+  p_venue_name text, p_venue_city text, p_venue_country text,
+  p_status text, p_rating numeric, p_review text, p_bands jsonb
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_user uuid := auth.uid();
+  v_venue uuid;
+  v_event uuid;
+  v_artist uuid;
+  v_band jsonb;
+  v_name text;
+BEGIN
+  IF v_user IS NULL THEN
+    RAISE EXCEPTION 'You must be logged in to log a gig.' USING ERRCODE = '42501';
+  END IF;
+  IF coalesce(btrim(p_title), '') = '' OR p_date IS NULL OR coalesce(btrim(p_venue_name), '') = ''
+     OR coalesce(btrim(p_venue_city), '') = '' OR coalesce(btrim(p_venue_country), '') = '' THEN
+    RAISE EXCEPTION 'Missing required fields.';
+  END IF;
+  IF jsonb_array_length(coalesce(p_bands, '[]')) > 200 THEN
+    RAISE EXCEPTION 'Too many bands.';
+  END IF;
+
+  INSERT INTO public.venues (name, city, country)
+  VALUES (btrim(p_venue_name), btrim(p_venue_city), btrim(p_venue_country))
+  ON CONFLICT DO NOTHING;
+  SELECT id INTO v_venue FROM public.venues
+  WHERE lower(btrim(name)) = lower(btrim(p_venue_name))
+    AND lower(btrim(city)) = lower(btrim(p_venue_city))
+    AND lower(btrim(country)) = lower(btrim(p_venue_country));
+
+  SELECT id INTO v_event FROM public.events
+  WHERE lower(btrim(title)) = lower(btrim(p_title)) AND date = p_date AND venue_id = v_venue
+  LIMIT 1;
+  IF v_event IS NULL THEN
+    INSERT INTO public.events (title, date, venue_id, image_url)
+    VALUES (btrim(p_title), p_date, v_venue, nullif(p_image_url, ''))
+    RETURNING id INTO v_event;
+  END IF;
+
+  INSERT INTO public.logs (user_id, event_id, status, rating, review_text)
+  VALUES (v_user, v_event, p_status, p_rating, nullif(p_review, ''));
+
+  FOR v_band IN SELECT * FROM jsonb_array_elements(coalesce(p_bands, '[]')) LOOP
+    v_name := btrim(v_band ->> 'name');
+    CONTINUE WHEN coalesce(v_name, '') = '';
+    SELECT id INTO v_artist FROM public.artists WHERE lower(name) = lower(v_name) LIMIT 1;
+    IF v_artist IS NULL THEN
+      INSERT INTO public.artists (spotify_id, name, genres)
+      VALUES ('custom-' || gen_random_uuid(), v_name, '{}')
+      RETURNING id INTO v_artist;
+    END IF;
+    INSERT INTO public.event_artists (event_id, artist_id, is_headliner)
+    VALUES (v_event, v_artist, coalesce((v_band ->> 'isHeadliner')::boolean, false))
+    ON CONFLICT DO NOTHING;
+  END LOOP;
+
+  RETURN v_event;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.log_gig FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.log_gig TO authenticated;

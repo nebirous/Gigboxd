@@ -1,0 +1,150 @@
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { uuid_ossp } from "@electric-sql/pglite/contrib/uuid_ossp";
+import { beforeAll, describe, expect, it } from "vitest";
+
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+const ALICE = "aaaaaaaa-0000-0000-0000-000000000000";
+const BOB = "bbbbbbbb-0000-0000-0000-000000000000";
+
+async function createDb(...files: string[]) {
+  const db = new PGlite({ extensions: { uuid_ossp } });
+  await db.exec(read("tests/db/supabase-stub.sql"));
+  for (const file of files) await db.exec(read(file));
+  return db;
+}
+
+/** Runs `work` with the privileges Supabase would give this user (null = signed out). */
+async function as<T>(db: PGlite, user: string | null, work: () => Promise<T>): Promise<T> {
+  await db.exec(`SET request.jwt.claim.sub = '${user ?? ""}'; SET ROLE ${user ? "authenticated" : "anon"};`);
+  try {
+    return await work();
+  } finally {
+    await db.exec("RESET ROLE; RESET request.jwt.claim.sub;");
+  }
+}
+
+const logGig = (db: PGlite, overrides: Record<string, unknown> = {}) => {
+  const gig = {
+    title: "Tour", date: "2024-05-01", image: "http://img/poster.jpg",
+    venue: "Sala", city: "Granada", country: "Spain",
+    status: "Attended", rating: 4, review: "good",
+    bands: [{ name: "The Band", isHeadliner: true }],
+    ...overrides,
+  };
+  return db.query<{ log_gig: string }>(
+    "SELECT public.log_gig($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb)",
+    [gig.title, gig.date, gig.image, gig.venue, gig.city, gig.country, gig.status, gig.rating, gig.review, JSON.stringify(gig.bands)],
+  );
+};
+
+const count = async (db: PGlite, table: string) =>
+  (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM public.${table}`)).rows[0].n;
+
+const MIGRATION = "migrations/20261226_data_security.sql";
+
+// Both ways of arriving at the schema must behave the same.
+describe.each([
+  ["fresh install", ["schema.sql"]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION]],
+])("database rules (%s)", (_label, files) => {
+  let db: PGlite;
+
+  beforeAll(async () => {
+    db = await createDb(...files);
+    await db.exec(`INSERT INTO auth.users (id) VALUES ('${ALICE}'), ('${BOB}');`);
+  });
+
+  it("does not let users write the catalogue directly", async () => {
+    for (const sql of [
+      "INSERT INTO public.venues (name, city, country) VALUES ('x','y','z')",
+      "INSERT INTO public.events (title, date) VALUES ('x', '2024-01-01')",
+      "INSERT INTO public.artists (spotify_id, name) VALUES ('x','x')",
+    ]) {
+      await expect(as(db, ALICE, () => db.query(sql))).rejects.toThrow("row-level security");
+    }
+  });
+
+  it("logs a gig in one call, without using the poster as the artist picture", async () => {
+    await as(db, ALICE, () => logGig(db));
+
+    for (const table of ["venues", "events", "artists", "event_artists", "logs"]) {
+      expect(await count(db, table), table).toBe(1);
+    }
+    const artist = await db.query("SELECT image_url FROM public.artists");
+    expect(artist.rows[0]).toEqual({ image_url: null });
+  });
+
+  it("reuses venue, event and artist regardless of case and spaces", async () => {
+    await as(db, BOB, () => logGig(db, { title: " tour ", venue: "SALA", city: "granada ", bands: [{ name: "the band" }] }));
+
+    expect(await count(db, "venues")).toBe(1);
+    expect(await count(db, "events")).toBe(1);
+    expect(await count(db, "artists")).toBe(1);
+    expect(await count(db, "logs")).toBe(2);
+  });
+
+  it("leaves nothing behind when the log is rejected", async () => {
+    await expect(as(db, ALICE, () => logGig(db, { bands: [{ name: "Another" }] }))).rejects.toThrow("logs_user_id_event_id_key");
+    await expect(as(db, ALICE, () => logGig(db, { venue: "New", rating: 9 }))).rejects.toThrow();
+
+    expect(await count(db, "artists")).toBe(1);
+    expect(await count(db, "venues")).toBe(1);
+  });
+
+  it("requires a signed-in user", async () => {
+    await expect(as(db, null, () => logGig(db, { title: "Anon" }))).rejects.toThrow("permission denied");
+  });
+
+  it("rejects a rating on a show you have not attended yet", async () => {
+    await expect(
+      db.query(`UPDATE public.logs SET status = 'Going' WHERE user_id = '${ALICE}'`),
+    ).rejects.toThrow("logs_going_without_rating");
+  });
+
+  it("tracks when a log was edited", async () => {
+    await db.query(`UPDATE public.logs SET review_text = 'edited' WHERE user_id = '${ALICE}'`);
+
+    const { rows } = await db.query(`SELECT updated_at > created_at AS touched FROM public.logs WHERE user_id = '${ALICE}'`);
+    expect(rows[0]).toEqual({ touched: true });
+  });
+
+  it("hides the diary and best gigs of a private profile from everyone else", async () => {
+    await db.exec(`
+      INSERT INTO public.best_gigs (user_id, event_id, position) SELECT '${ALICE}', id, 0 FROM public.events LIMIT 1;
+      UPDATE public.profiles SET is_public = false WHERE id = '${ALICE}';
+    `);
+    const visible = async (viewer: string | null, table: string) =>
+      (await as(db, viewer, () => db.query(`SELECT 1 FROM public.${table} WHERE user_id = '${ALICE}'`))).rows.length;
+
+    for (const table of ["logs", "best_gigs"]) {
+      expect(await visible(ALICE, table), `owner ${table}`).toBe(1);
+      expect(await visible(BOB, table), `other user ${table}`).toBe(0);
+      expect(await visible(null, table), `signed out ${table}`).toBe(0);
+    }
+  });
+});
+
+describe("upgrading existing data", () => {
+  it("merges duplicate venues and clears ratings on Going logs", async () => {
+    const db = await createDb("tests/fixtures/schema-baseline.sql");
+    await db.exec(`
+      INSERT INTO auth.users (id) VALUES ('${ALICE}');
+      INSERT INTO public.venues (id, name, city, country) VALUES
+        ('11111111-1111-1111-1111-111111111111', 'Sala', 'Granada', 'Spain'),
+        ('22222222-2222-2222-2222-222222222222', 'sala ', 'granada', 'spain');
+      INSERT INTO public.events (id, title, date, venue_id) VALUES
+        ('33333333-3333-3333-3333-333333333333', 'A', '2027-01-01', '22222222-2222-2222-2222-222222222222');
+      INSERT INTO public.logs (user_id, event_id, status, rating) VALUES ('${ALICE}', '33333333-3333-3333-3333-333333333333', 'Going', 5);
+    `);
+
+    await db.exec(read(MIGRATION));
+
+    expect(await count(db, "venues")).toBe(1);
+    const { rows } = await db.query(
+      "SELECT e.venue_id, l.rating, l.updated_at = l.created_at AS untouched FROM public.events e JOIN public.logs l ON l.event_id = e.id",
+    );
+    expect(rows[0]).toEqual({ venue_id: "11111111-1111-1111-1111-111111111111", rating: null, untouched: true });
+  });
+});
