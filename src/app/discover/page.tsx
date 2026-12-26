@@ -66,9 +66,9 @@ export default function DiscoverPage() {
           artistsData.artists.slice(0, 5).forEach((artist: ArtistSummary) => {
             combinedResults.push({
               type: "artist",
-              id: artist.spotify_id || artist.id,
+              id: artist.id,
               title: artist.name,
-              subtitle: "Artist",
+              subtitle: artist.disambiguation || "Artist",
               imageUrl: artist.image_url,
               href: `/artist/${artist.id}`, // We'll use our internal ID
             });

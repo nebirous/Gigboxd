@@ -1,6 +1,6 @@
 /**
  * API Route: /api/search/artists
- * Searches for artists using the lazy-loading cache (Spotify → DB).
+ * Searches for artists using the lazy-loading cache (DB → MusicBrainz).
  */
 
 import { NextRequest, NextResponse } from "next/server";

@@ -19,8 +19,9 @@ CREATE UNIQUE INDEX profiles_username_lower_unique ON public.profiles (lower(use
 -- Artists
 CREATE TABLE public.artists (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  spotify_id TEXT UNIQUE NOT NULL, -- The Rosetta Stone
+  mbid UUID UNIQUE, -- MusicBrainz ID; NULL for bands typed in by users
   name TEXT NOT NULL,
+  disambiguation TEXT,
   image_url TEXT,
   genres TEXT[],
   last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
@@ -242,8 +243,8 @@ BEGIN
     CONTINUE WHEN coalesce(v_name, '') = '';
     SELECT id INTO v_artist FROM public.artists WHERE lower(name) = lower(v_name) LIMIT 1;
     IF v_artist IS NULL THEN
-      INSERT INTO public.artists (spotify_id, name, genres)
-      VALUES ('custom-' || gen_random_uuid(), v_name, '{}')
+      INSERT INTO public.artists (name)
+      VALUES (v_name)
       RETURNING id INTO v_artist;
     END IF;
     INSERT INTO public.event_artists (event_id, artist_id, is_headliner)

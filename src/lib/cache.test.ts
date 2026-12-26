@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const userClient = vi.hoisted(() => ({ writes: vi.fn() }));
-const spotify = vi.hoisted(() => vi.fn());
+const external = vi.hoisted(() => vi.fn());
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/utils/supabase/server", () => ({
@@ -16,7 +16,7 @@ vi.mock("@/utils/supabase/server", () => ({
     return { from: () => query };
   },
 }));
-vi.mock("./api/spotify", () => ({ searchArtist: spotify, getArtistById: vi.fn() }));
+vi.mock("./api/musicbrainz", () => ({ searchArtist: external }));
 
 import { searchArtists } from "./cache";
 
@@ -25,7 +25,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("catalogue cache without a server secret key", () => {
   it("serves local results and never writes with the visitor's session", async () => {
     vi.stubEnv("SUPABASE_SECRET_KEY", "");
-    spotify.mockResolvedValue([{ spotify_id: "x", name: "New", image_url: null, genres: [] }]);
+    external.mockResolvedValue([{ mbid: "x", name: "New", disambiguation: null }]);
 
     expect(await searchArtists("new")).toEqual([{ id: "local" }]);
     expect(userClient.writes).not.toHaveBeenCalled();

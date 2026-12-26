@@ -43,11 +43,12 @@ const count = async (db: PGlite, table: string) =>
   (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM public.${table}`)).rows[0].n;
 
 const MIGRATION = "migrations/20261226_data_security.sql";
+const MUSICBRAINZ = "migrations/20261226_musicbrainz.sql";
 
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -60,7 +61,7 @@ describe.each([
     for (const sql of [
       "INSERT INTO public.venues (name, city, country) VALUES ('x','y','z')",
       "INSERT INTO public.events (title, date) VALUES ('x', '2024-01-01')",
-      "INSERT INTO public.artists (spotify_id, name) VALUES ('x','x')",
+      "INSERT INTO public.artists (name) VALUES ('x')",
     ]) {
       await expect(as(db, ALICE, () => db.query(sql))).rejects.toThrow("row-level security");
     }
@@ -146,5 +147,21 @@ describe("upgrading existing data", () => {
       "SELECT e.venue_id, l.rating, l.updated_at = l.created_at AS untouched FROM public.events e JOIN public.logs l ON l.event_id = e.id",
     );
     expect(rows[0]).toEqual({ venue_id: "11111111-1111-1111-1111-111111111111", rating: null, untouched: true });
+  });
+});
+
+describe("MusicBrainz migration", () => {
+  it("keeps every artist and removes what came from Spotify", async () => {
+    const db = await createDb("tests/fixtures/schema-baseline.sql", MIGRATION);
+    await db.exec(`INSERT INTO public.artists (spotify_id, name, image_url, genres) VALUES
+      ('4Z8W', 'From Spotify', 'http://img/a.jpg', ARRAY['rock']),
+      ('custom-1', 'Typed in', 'http://img/b.jpg', ARRAY['folk']);`);
+    await db.exec(read(MUSICBRAINZ));
+
+    const { rows } = await db.query("SELECT name, image_url, genres, mbid FROM public.artists ORDER BY name");
+    expect(rows).toEqual([
+      { name: "From Spotify", image_url: null, genres: null, mbid: null },
+      { name: "Typed in", image_url: "http://img/b.jpg", genres: ["folk"], mbid: null },
+    ]);
   });
 });
