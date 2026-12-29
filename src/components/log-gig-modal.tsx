@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { ArtistAutocomplete } from "./ui/artist-autocomplete";
 import { EventAutocomplete } from "./ui/event-autocomplete";
 import { VenueAutocomplete } from "./ui/venue-autocomplete";
+import { DateInput } from "./ui/date-input";
 import { EntryFields } from "./log/entry-fields";
 import { useI18n } from "./i18n-provider";
 import { logGig } from "@/app/actions/log-gig";
@@ -67,6 +68,7 @@ function LogGigDialog({ onClose }: { onClose: () => void }) {
         setError(result.error);
       } else {
         onClose();
+        router.push(`/event/${result.eventId}`);
         router.refresh();
       }
     });
@@ -152,10 +154,10 @@ function LogGigDialog({ onClose }: { onClose: () => void }) {
             )}
           </fieldset>
 
-          <label className="block space-y-2">
+          <div className="space-y-2">
             <span className="text-sm font-semibold text-zinc-400">{t.log.date}</span>
-            <input type="date" name="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
-          </label>
+            <DateInput name="date" value={date} onChange={setDate} className={inputClass} />
+          </div>
 
           <VenueAutocomplete
             placeholder={t.log.venue}

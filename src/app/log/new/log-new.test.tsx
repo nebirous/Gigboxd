@@ -84,7 +84,7 @@ describe("logging an event again", () => {
     form.set("rating", "3");
     form.set("reviewText", "Still good");
 
-    await expect(createLogEntry(form)).rejects.toThrow("redirect:/profile");
+    await expect(createLogEntry(form)).rejects.toThrow("redirect:/event/event-1");
 
     expect(db.upsert).toHaveBeenCalledOnce();
     expect(db.upsert.mock.calls[0][0]).not.toHaveProperty("created_at");

@@ -23,12 +23,12 @@ function gig(fields: Record<string, string> = {}) {
 }
 
 beforeEach(() => {
-  rpc.mockReset().mockResolvedValue({ error: null });
+  rpc.mockReset().mockResolvedValue({ data: "event-1", error: null });
 });
 
 describe("logGig", () => {
   it("saves everything through a single database call", async () => {
-    expect(await logGig(gig())).toEqual({ success: true });
+    expect(await logGig(gig())).toEqual({ eventId: "event-1" });
 
     expect(rpc).toHaveBeenCalledOnce();
     expect(rpc.mock.calls[0]).toEqual(["log_gig", expect.objectContaining({

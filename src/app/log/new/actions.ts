@@ -44,5 +44,5 @@ export async function createLogEntry(formData: FormData) {
   revalidatePath(`/profile/[username]`, "page");
   revalidatePath(`/event/${eventId}`);
 
-  redirect("/profile");
+  redirect(`/event/${eventId}`);
 }

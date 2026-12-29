@@ -1,3 +1,4 @@
+import { formatEventDate } from "@/lib/format";
 import type { EventSummary } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
@@ -136,14 +137,11 @@ function renderEventCard(event: EventSummary) {
         <CardContent className="p-4 flex gap-4 h-full">
           {/* Date Calendar Box */}
           <div className="flex flex-col items-center justify-center shrink-0 w-14 h-14 bg-zinc-950 rounded-lg border border-zinc-800 group-hover:border-neon-fuchsia/50 transition-colors">
-            <span className="text-[10px] font-bold text-neon-fuchsia uppercase tracking-widest">
-              {new Date(event.date).toLocaleDateString("en-US", {
-                month: "short",
-              })}
+            {/* Day and month, then the year. */}
+            <span className="text-sm font-black text-white leading-none">
+              {formatEventDate(event.date, "es").slice(0, 5)}
             </span>
-            <span className="text-xl font-black text-white leading-none mt-0.5">
-              {new Date(event.date).getDate()}
-            </span>
+            <span className="mt-1 text-[11px] font-bold text-neon-fuchsia">{event.date.slice(0, 4)}</span>
           </div>
 
           {/* Details */}

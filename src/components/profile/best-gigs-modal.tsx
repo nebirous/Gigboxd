@@ -4,6 +4,8 @@ import { useState, useEffect, useTransition } from "react";
 import { X, Search, Calendar, MapPin } from "lucide-react";
 import { addBestGig } from "@/app/profile/[username]/actions";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/i18n-provider";
+import { formatEventDate } from "@/lib/format";
 
 export interface LogWithEvent {
   id: string;
@@ -39,6 +41,7 @@ export function BestGigsModal({
   logs,
   existingEventIds,
 }: BestGigsModalProps) {
+  const { locale } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -182,11 +185,7 @@ export function BestGigsModal({
                     <div className="flex items-center gap-3 mt-1">
                       <span className="flex items-center gap-1 text-xs text-zinc-500">
                         <Calendar size={10} />
-                        {new Date(event.date).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {formatEventDate(event.date, locale)}
                       </span>
                       {event.venues && (
                         <span className="flex items-center gap-1 text-xs text-zinc-500 truncate">

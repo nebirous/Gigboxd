@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { today } from "@/lib/format";
 import { databaseError, parseEntry, type LogError } from "@/lib/log-entry";
 
-export async function logGig(formData: FormData): Promise<{ error: LogError } | { success: true }> {
+export async function logGig(formData: FormData): Promise<{ error: LogError } | { eventId: string }> {
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
 
@@ -36,7 +36,7 @@ export async function logGig(formData: FormData): Promise<{ error: LogError } | 
   const title = text("title") || (headliners.length ? headliners : bands.slice(0, 1)).map((b) => b.name).join(" + ");
 
   // One transaction in the database: venue, event, log and bands, or nothing.
-  const { error } = await supabase.rpc("log_gig", {
+  const { data: eventId, error } = await supabase.rpc("log_gig", {
     p_title: title,
     p_date: date,
     p_image_url: text("imageUrl") || null,
@@ -56,5 +56,5 @@ export async function logGig(formData: FormData): Promise<{ error: LogError } | 
 
   revalidatePath("/profile/[username]", "page");
   revalidatePath("/diary");
-  return { success: true };
+  return { eventId: eventId as string };
 }

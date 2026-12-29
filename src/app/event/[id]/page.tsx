@@ -1,9 +1,13 @@
 import { Poster } from "@/components/ui/poster";
+import { Rating } from "@/components/ui/rating";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { ArrowLeft, MapPin, Calendar, CheckCircle } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Music } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { formatEventDate, today } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
+import { DeleteEntry } from "./delete-entry";
 
 interface EventPageProps {
   params: Promise<{
@@ -18,11 +22,11 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const { id } = await params;
   const { error } = await searchParams;
   const supabase = await createClient();
+  const { locale, t } = await getI18n();
 
-  // 1. Fetch event from DB
   const { data: event } = await supabase
     .from("events")
-    .select("*, venues(*)")
+    .select("*, venues(*), event_artists(is_headliner, artists(id, name))")
     .eq("id", id)
     .single();
 
@@ -30,64 +34,114 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     notFound();
   }
 
-  const isFuture = new Date(event.date) >= new Date();
-  const venue = event.venues;
-  const location = venue?.city
-    ? `${venue.name}, ${venue.city}${venue.country ? `, ${venue.country}` : ""}`
-    : venue?.name || "Unknown Venue";
+  const { data: auth } = await supabase.auth.getClaims();
+  const entry = auth?.claims
+    ? await supabase
+        .from("logs")
+        .select("status, rating, review_text")
+        .eq("user_id", auth.claims.sub)
+        .eq("event_id", id)
+        .maybeSingle()
+    : null;
+  // Saying "not in your diary" when we could not read it would invite a second, overwriting entry.
+  if (entry?.error) throw new Error("Could not load your saved log for this event.");
+  const log = entry?.data;
 
-  const date = new Date(event.date);
-  const kind = event.is_festival ? "festival" : "concert";
+  const venue = event.venues;
+  const location = [venue?.name, venue?.city, venue?.country].filter(Boolean).join(", ");
+  const links = (event.event_artists ?? []) as unknown as {
+    is_headliner: boolean;
+    artists: { id: string; name: string } | null;
+  }[];
+  const artists = [...links].sort((a, b) => Number(b.is_headliner) - Number(a.is_headliner));
+  const isUpcoming = event.date > today();
+  const isPast = event.date < today();
+  const planPassed = log?.status === "Going" && isPast;
+  const formHref = `/log/new?eventId=${event.id}`;
 
   return (
     <div className="min-h-screen pb-20">
       {/* Backdrop que se funde con el fondo */}
-      <div className="relative h-72 w-full overflow-hidden md:h-96">
-        {event.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
+      {event.image_url && (
+        <div className="relative h-56 w-full overflow-hidden md:h-96">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={event.image_url} alt="" aria-hidden className="mx-auto h-full w-full max-w-6xl object-cover opacity-55" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,var(--background)_75%)]" />
-      </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,var(--background)_75%)]" />
+        </div>
+      )}
 
-      <div className="relative mx-auto -mt-24 max-w-5xl px-4 sm:px-6">
+      <div className={`relative mx-auto max-w-5xl px-4 sm:px-6 ${event.image_url ? "-mt-24" : "pt-8"}`}>
         {error && (
           <div role="alert" className="mb-6 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-            We couldn’t save your log. Please check the details and try again.
+            {t.event.deleteError}
           </div>
         )}
-        <div className="grid grid-cols-[110px_1fr] gap-5 md:grid-cols-[200px_1fr_220px] md:gap-8">
+        <div className="grid grid-cols-[110px_1fr] gap-5 md:grid-cols-[200px_1fr_260px] md:gap-8">
           <Poster event={event} className="self-start shadow-2xl shadow-black" />
 
           <div>
-            <h1 className="font-display text-3xl font-semibold leading-tight text-white md:text-4xl">
-              {event.title} <span className="text-xl font-normal text-zinc-500">{date.getFullYear()}</span>
-            </h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-white md:text-4xl">{event.title}</h1>
             <p className="mt-3 flex items-center gap-2 text-zinc-300">
-              <Calendar className="h-4 w-4 text-zinc-500" />
-              {date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-              {isFuture && <span className="text-accent">· Upcoming</span>}
+              <Calendar className="h-4 w-4 shrink-0 text-zinc-500" />
+              {formatEventDate(event.date, locale)}
+              {isUpcoming && <span className="text-accent">· {t.event.upcoming}</span>}
               {event.is_festival && <span className="text-neon-green">· Festival</span>}
             </p>
             <p className="mt-1 flex items-center gap-2 text-zinc-300">
-              <MapPin className="h-4 w-4 text-zinc-500" />
-              {location}
+              <MapPin className="h-4 w-4 shrink-0 text-zinc-500" />
+              {location || t.event.unknownVenue}
             </p>
+            {artists.length > 0 && (
+              <p className="mt-1 flex items-start gap-2 text-zinc-300">
+                <Music className="mt-1 h-4 w-4 shrink-0 text-zinc-500" />
+                <span>
+                  {artists.map((link, index) =>
+                    link.artists ? (
+                      <span key={link.artists.id}>
+                        {index > 0 && ", "}
+                        <Link href={`/artist/${link.artists.id}`} className="hover:text-white hover:underline">
+                          {link.artists.name}
+                        </Link>
+                      </span>
+                    ) : null
+                  )}
+                </span>
+              </p>
+            )}
           </div>
 
           <aside className="col-span-2 self-start md:col-span-1">
-            <div className="rounded-md border border-zinc-800 bg-zinc-900 p-4 text-center">
-              <p className="mb-3 text-sm text-zinc-400">Were you there?</p>
-              <Link href={`/log/new?eventId=${event.id}`}>
-                <Button variant="neon" className="w-full">
-                  <CheckCircle className="mr-2 h-4 w-4" />
-                  Log this {kind}
-                </Button>
-              </Link>
+            <div className="rounded-md border border-zinc-800 bg-zinc-900 p-4">
+              {log ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold text-zinc-400">{t.event.yourEntry}</h2>
+                    <span className="text-sm font-semibold text-white">
+                      {log.status === "Going" ? t.log.going : t.log.attended}
+                    </span>
+                  </div>
+                  {log.rating != null && <Rating value={log.rating} readonly size={22} />}
+                  {log.review_text && <p className="whitespace-pre-wrap break-words text-sm text-zinc-200">{log.review_text}</p>}
+                  {planPassed && <p className="text-sm text-accent">{t.event.didYouGo}</p>}
+                  <Link href={formHref} className="block">
+                    <Button variant={planPassed ? "neon" : "secondary"} className="w-full">
+                      {planPassed ? t.event.confirmAttendance : t.event.edit}
+                    </Button>
+                  </Link>
+                  <DeleteEntry eventId={event.id} />
+                </div>
+              ) : (
+                <div className="space-y-3 text-center">
+                  <p className="text-sm text-zinc-400">{isUpcoming ? t.event.willYouGo : t.event.wereYouThere}</p>
+                  <Link href={formHref} className="block">
+                    <Button variant="neon" className="w-full">{t.event.add}</Button>
+                  </Link>
+                </div>
+              )}
             </div>
             <Link href="/discover" className="mt-3 flex items-center justify-center gap-1.5 text-sm text-zinc-500 hover:text-white">
-              <ArrowLeft size={14} /> Back to Discover
+              <ArrowLeft size={14} /> {t.event.back}
             </Link>
           </aside>
         </div>
