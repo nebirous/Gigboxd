@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { clsx } from "clsx";
+import { useI18n } from "@/components/i18n-provider";
 
 interface RatingProps {
   value: number;
@@ -16,33 +17,23 @@ export function Rating({ value, onChange, readonly = false, size = 28 }: RatingP
 
   const displayValue = hoverValue !== null ? hoverValue : value;
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (readonly || !onChange) return;
-    
-    // Very rudimentary haptic feedback attempt (vibrate on star change)
-    if (typeof navigator !== "undefined" && navigator.vibrate) {
-       navigator.vibrate(10);
-    }
+  const { t, locale } = useI18n();
+  const editable = !readonly && Boolean(onChange);
 
+  const valueAt = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect();
-    const percent = (e.clientX - left) / width;
-    
-    // Calculate out of 5 stars, rounding to nearest 0.5
-    const rawValue = percent * 5;
-    const rounded = Math.ceil(rawValue * 2) / 2;
-    const clamped = Math.max(0.5, Math.min(5, rounded));
-    
-    setHoverValue(clamped);
+    const halves = Math.ceil(((e.clientX - left) / width) * 10);
+    return Math.max(1, Math.min(10, halves)) / 2;
   };
 
-  const handlePointerLeave = () => {
-    setHoverValue(null);
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const step = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[e.key];
+    if (!editable || !step) return;
+    e.preventDefault();
+    onChange!(Math.max(0, Math.min(5, value + step)));
   };
 
-  const handleClick = () => {
-    if (readonly || !onChange || hoverValue === null) return;
-    onChange(hoverValue);
-  };
+  const label = value ? t.log.ratingValue.replace("{value}", value.toLocaleString(locale)) : t.log.ratingNone;
 
   return (
     <div
@@ -50,9 +41,23 @@ export function Rating({ value, onChange, readonly = false, size = 28 }: RatingP
         "inline-flex items-center gap-1",
         !readonly && "cursor-pointer touch-none"
       )}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onClick={handleClick}
+      role={editable ? "slider" : "img"}
+      tabIndex={editable ? 0 : undefined}
+      aria-label={editable ? t.log.rating : label}
+      aria-valuemin={editable ? 0 : undefined}
+      aria-valuemax={editable ? 5 : undefined}
+      aria-valuenow={editable ? value : undefined}
+      aria-valuetext={editable ? label : undefined}
+      onKeyDown={handleKeyDown}
+      onPointerMove={(e) => editable && e.pointerType === "mouse" && setHoverValue(valueAt(e))}
+      onPointerLeave={() => setHoverValue(null)}
+      // Picking the current value again removes it.
+      onClick={(e) => {
+        if (!editable) return;
+        const picked = valueAt(e);
+        onChange!(picked === value ? 0 : picked);
+        setHoverValue(null);
+      }}
     >
       {[1, 2, 3, 4, 5].map((starIndex) => {
         // Full star if displayValue >= starIndex (e.g. 4 >= 4)

@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/i18n-provider";
 import { useState, useEffect, useRef } from "react";
 import { searchVenues } from "@/app/actions/search-venues";
 import { MapPin } from "lucide-react";
@@ -22,6 +23,7 @@ interface VenueAutocompleteProps {
 
 export function VenueAutocomplete({ value, onChange, onSelect, placeholder, className, disabled }: VenueAutocompleteProps) {
   const query = value;
+  const { t } = useI18n();
   const [results, setResults] = useState<Venue[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -79,7 +81,7 @@ export function VenueAutocomplete({ value, onChange, onSelect, placeholder, clas
       {isOpen && (results.length > 0 || isLoading) && !disabled && (
         <ul className="absolute z-50 w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl overflow-hidden custom-scrollbar max-h-60">
           {isLoading ? (
-            <li className="px-4 py-3 text-xs text-zinc-500 text-center">Searching...</li>
+            <li className="px-4 py-3 text-xs text-zinc-500 text-center">{t.autocomplete.searching}</li>
           ) : (
             results.map((venue) => (
               <li

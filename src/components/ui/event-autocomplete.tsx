@@ -80,8 +80,8 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
         <Music size={16} />
       </div>
       <input
-        type="text"
-        required
+        type="search"
+        aria-label={placeholder}
         placeholder={placeholder}
         value={query}
         disabled={disabled}

@@ -9,10 +9,16 @@ const db = vi.hoisted(() => ({
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => {
+    const from = (table: string) => ({
+      ...query,
+      select: () => from(table),
+      eq: () => from(table),
+      maybeSingle: async () =>
+        table === "events"
+          ? { data: { id: "event-1", title: "Tour", date: "2024-05-01", venues: { name: "Sala", city: "Granada" } }, error: null }
+          : { data: db.existing, error: db.readError },
+    });
     const query = {
-      select: () => query,
-      eq: () => query,
-      maybeSingle: async () => ({ data: db.existing, error: db.readError }),
       upsert: async (row: unknown, options: unknown) => {
         db.upsert(row, options);
         return { error: null };
@@ -20,7 +26,7 @@ vi.mock("@/utils/supabase/server", () => ({
     };
     return {
       auth: { getClaims: async () => ({ data: { claims: { sub: "user-1" } } }) },
-      from: () => query,
+      from,
     };
   },
 }));
@@ -48,13 +54,14 @@ beforeEach(() => {
 
 describe("logging an event again", () => {
   it("prefills the form with the saved status, rating and review", async () => {
-    db.existing = { status: "Going", rating: 4.5, review_text: "Great night" };
+    db.existing = { status: "Attended", rating: 4.5, review_text: "Great night" };
 
     const html = await renderPage();
 
     expect(html).toContain("Great night");
     expect(html).toContain('name="rating" value="4.5"');
-    expect(html).toContain('name="status" value="Going"');
+    expect(html).toContain('name="status" value="Attended"');
+    expect(html).toContain("Sala, Granada");
   });
 
   it("starts empty when there is no saved log", async () => {
@@ -83,14 +90,12 @@ describe("logging an event again", () => {
     expect(db.upsert.mock.calls[0][0]).not.toHaveProperty("created_at");
   });
 
-  it("drops the rating when the show is marked as Going", async () => {
+  it("refuses to plan a show that already happened", async () => {
     const form = new FormData();
     form.set("eventId", "event-1");
     form.set("status", "Going");
-    form.set("rating", "4");
 
-    await expect(createLogEntry(form)).rejects.toThrow("redirect:/profile");
-
-    expect(db.upsert.mock.calls[0][0]).toMatchObject({ status: "Going", rating: null });
+    await expect(createLogEntry(form)).rejects.toThrow("error=pastGoing");
+    expect(db.upsert).not.toHaveBeenCalled();
   });
 });

@@ -44,11 +44,12 @@ const count = async (db: PGlite, table: string) =>
 
 const MIGRATION = "migrations/20261226_data_security.sql";
 const MUSICBRAINZ = "migrations/20261226_musicbrainz.sql";
+const HALF_STARS = "migrations/20261230_half_star_ratings.sql";
 
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -92,6 +93,10 @@ describe.each([
 
     expect(await count(db, "artists")).toBe(1);
     expect(await count(db, "venues")).toBe(1);
+  });
+
+  it("accepts half a star", async () => {
+    await expect(as(db, BOB, () => logGig(db, { venue: "Half", rating: 0.5 }))).resolves.toBeDefined();
   });
 
   it("requires a signed-in user", async () => {

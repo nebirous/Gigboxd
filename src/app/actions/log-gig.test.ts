@@ -40,12 +40,23 @@ describe("logGig", () => {
   it("explains a duplicate entry", async () => {
     rpc.mockResolvedValue({ error: { code: "23505", message: "duplicate key" } });
 
-    expect(await logGig(gig())).toEqual({ error: "You have already logged this specific entry." });
+    expect(await logGig(gig())).toEqual({ error: "duplicate" });
   });
 
   it("sends no rating for a Going show", async () => {
-    await logGig(gig({ status: "Going" }));
+    await logGig(gig({ status: "Going", date: "2099-05-01" }));
 
     expect(rpc.mock.calls[0][1]).toMatchObject({ p_rating: null });
+  });
+
+  it("names the night after the headliner when there is no tour name", async () => {
+    await logGig(gig({ title: "" }));
+
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_title: "The Band" });
+  });
+
+  it("requires an artist", async () => {
+    expect(await logGig(gig({ bands: '[{"name":" ","isHeadliner":true}]' }))).toEqual({ error: "missing" });
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

@@ -69,7 +69,7 @@ CREATE TABLE public.logs (
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   event_id UUID REFERENCES public.events(id) ON DELETE CASCADE,
   status TEXT CHECK (status IN ('Attended', 'Going')) NOT NULL,
-  rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
+  rating DECIMAL(2,1) CHECK (rating >= 0.5 AND rating <= 5.0),
   review_text TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
