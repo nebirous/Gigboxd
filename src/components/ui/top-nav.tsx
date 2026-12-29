@@ -7,15 +7,19 @@ import { Search, Plus } from "lucide-react";
 import { clsx } from "clsx";
 import { Button } from "./button";
 import { LogGigModal } from "../log-gig-modal";
+import { useI18n } from "../i18n-provider";
+import { setLocale } from "@/app/actions/set-locale";
+import { LOCALES } from "@/lib/i18n/config";
 
 const navItems = [
-  { href: "/discover", label: "DISCOVER" },
-  { href: "/diary", label: "DIARY" },
-  { href: "/profile", label: "PROFILE" },
-];
+  { href: "/discover", key: "discover" },
+  { href: "/diary", key: "diary" },
+  { href: "/profile", key: "profile" },
+] as const;
 
 export function TopNav() {
   const pathname = usePathname();
+  const { locale, t } = useI18n();
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
 
   // Hide nav on login/signup pages
@@ -48,7 +52,7 @@ export function TopNav() {
                     isActive ? "text-white" : "text-zinc-400"
                   )}
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                 </Link>
               );
             })}
@@ -57,17 +61,32 @@ export function TopNav() {
 
         {/* Right Side Actions */}
         <div className="flex items-center gap-4">
-          <button className="text-zinc-400 hover:text-white transition-colors">
+          <div className="flex gap-1" role="group" aria-label={t.nav.language}>
+            {LOCALES.map((option) => (
+              <button
+                key={option}
+                onClick={() => setLocale(option)}
+                aria-pressed={locale === option}
+                className={clsx(
+                  "px-1.5 py-1 text-xs font-bold uppercase transition-colors hover:text-white",
+                  locale === option ? "text-white" : "text-zinc-500"
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          <Link href="/discover" aria-label={t.nav.search} className="text-zinc-400 hover:text-white transition-colors">
             <Search size={20} strokeWidth={2} />
-          </button>
+          </Link>
           
           <div className="flex">
             <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="sm" className="hidden sm:flex gap-1.5 font-outfit font-bold rounded-lg h-8 px-4 text-xs">
               <Plus size={16} strokeWidth={3} />
-              LOG
+              {t.nav.log}
             </Button>
             {/* Mobile icon-only log button */}
-            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="icon" className="sm:hidden h-8 w-8 rounded-lg">
+            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="icon" aria-label={t.nav.logAria} className="sm:hidden h-8 w-8 rounded-lg">
               <Plus size={16} strokeWidth={3} />
             </Button>
           </div>
@@ -88,7 +107,7 @@ export function TopNav() {
                 isActive ? "text-white" : "text-zinc-400"
               )}
             >
-              {item.label}
+              {t.nav[item.key]}
             </Link>
           );
         })}

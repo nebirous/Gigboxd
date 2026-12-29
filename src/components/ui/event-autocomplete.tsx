@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { searchEvents } from "@/app/actions/search-events";
+import { findConcerts } from "@/app/actions/search-events";
+import { useI18n } from "@/components/i18n-provider";
+import { formatEventDate } from "@/lib/format";
 import { Music, Calendar as CalendarIcon } from "lucide-react";
 
 export interface EventMatch {
@@ -35,6 +37,7 @@ interface EventAutocompleteProps {
 
 export function EventAutocomplete({ value, onChange, onSelect, placeholder, className, disabled }: EventAutocompleteProps) {
   const query = value;
+  const { locale, t } = useI18n();
   const [results, setResults] = useState<EventMatch[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -54,7 +57,7 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
     const timer = setTimeout(async () => {
       if (query.trim().length >= 2 && isOpen && !disabled) {
         setIsLoading(true);
-        const data = await searchEvents(query);
+        const data = await findConcerts({ query }).catch(() => []);
         setResults(data as unknown as EventMatch[]);
         setIsLoading(false);
       } else {
@@ -95,7 +98,7 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
       {isOpen && (results.length > 0 || isLoading) && !disabled && (
         <ul className="absolute z-50 w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl overflow-hidden custom-scrollbar max-h-60">
           {isLoading ? (
-            <li className="px-4 py-3 text-xs text-zinc-500 text-center">Searching...</li>
+            <li className="px-4 py-3 text-xs text-zinc-500 text-center">{t.autocomplete.searching}</li>
           ) : (
             results.map((eventMatch) => (
               <li
@@ -107,7 +110,7 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
                   <span className="text-sm text-zinc-200 font-medium truncate">{eventMatch.title}</span>
                   <div className="flex items-center gap-1 text-[10px] text-zinc-500 shrink-0">
                     <CalendarIcon size={10} />
-                    {eventMatch.date}
+                    {formatEventDate(eventMatch.date, locale)}
                   </div>
                 </div>
                 <span className="text-xs text-zinc-500 truncate">
