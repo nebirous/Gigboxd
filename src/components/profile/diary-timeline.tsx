@@ -40,7 +40,7 @@ export function TimelineNight({ night, locale }: { night: Night; locale: Locale 
               <Rating value={night.rating} readonly size={14} />
             </div>
           )}
-          {night.review_text && <p className="mt-1 line-clamp-2 break-words text-sm text-zinc-300">{night.review_text}</p>}
+          {night.log_notes && <p className="mt-1 line-clamp-2 break-words text-sm text-zinc-300">{night.log_notes.body}</p>}
         </div>
       </Link>
     </li>

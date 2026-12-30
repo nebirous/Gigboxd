@@ -8,7 +8,7 @@ const entry = (
     status?: DiaryEntry["status"]; city?: string; venue?: string; artists?: string[]; festival?: boolean; review?: string | null;
   } = {}
 ): DiaryEntry => ({
-  id, status, rating: null, review_text: review,
+  id, status, rating: null, log_notes: review ? { body: review } : null,
   events: {
     id: `event-${id}`, title: `Tour ${id}`, date, image_url: null, is_festival: festival,
     venues: { id: venue, name: venue, city },

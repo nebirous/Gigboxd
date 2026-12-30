@@ -55,7 +55,7 @@ beforeEach(() => {
 
 describe("logging an event again", () => {
   it("prefills the form with the saved status, rating and review", async () => {
-    db.existing = { status: "Attended", rating: 4.5, review_text: "Great night" };
+    db.existing = { status: "Attended", rating: 4.5, log_notes: { body: "Great night" } };
 
     const html = await renderPage();
 
@@ -83,7 +83,7 @@ describe("logging an event again", () => {
     expect(await renderPage()).not.toContain('name="artistRatings"');
     db.artists.push("Second");
     db.existing = {
-      status: "Attended", rating: null, review_text: null,
+      status: "Attended", rating: null, log_notes: null,
       log_artist_ratings: [{ artist_id: "Second", rating: 3.5 }],
     };
     const html = await renderPage();

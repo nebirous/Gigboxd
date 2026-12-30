@@ -63,6 +63,7 @@ export function EntryFields({
 
       <label className="block space-y-2">
         <span className="text-sm font-semibold text-zinc-400">{t.log.review}</span>
+        <span className="block text-xs text-zinc-500">{t.log.reviewPrivate}</span>
         <textarea
           name="reviewText"
           rows={4}

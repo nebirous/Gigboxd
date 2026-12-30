@@ -30,7 +30,7 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
   const { data, error } = await supabase
     .from("logs")
     .select(
-      `id, status, rating, review_text,
+      `id, status, rating, log_notes ( body ),
        events ( id, title, date, end_date, image_url, is_festival,
          venues ( id, name, city ),
          event_artists ( is_headliner, artists ( id, name ) ) )`
@@ -91,7 +91,7 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
               </nav>
             )}
 
-            <DiaryFilters />
+            <DiaryFilters showNotes={isOwner} />
 
             {diary.total > 0 ? (
               <>

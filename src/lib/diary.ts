@@ -1,5 +1,6 @@
 import { fold } from "@/lib/fold";
 import type { PosterChoice } from "./entry-media";
+import type { EntryNotes } from "./types";
 
 /** Turns a person's entries into the timeline and the figures shown with it. */
 
@@ -7,7 +8,7 @@ export interface DiaryEntry {
   id: string;
   status: "Attended" | "Going";
   rating: number | null;
-  review_text: string | null;
+  log_notes: EntryNotes;
   events: {
     id: string;
     title: string;
@@ -64,8 +65,8 @@ export function buildDiary(entries: DiaryEntry[], today: string, filter: DiaryFi
     if (filter.year && !events.date.startsWith(filter.year)) return false;
     if (filter.type === "gig" && events.is_festival) return false;
     if (filter.type === "festival" && !events.is_festival) return false;
-    if (filter.reviewed === "true" && !night.review_text) return false;
-    if (filter.reviewed === "false" && night.review_text) return false;
+    if (filter.reviewed === "true" && !night.log_notes) return false;
+    if (filter.reviewed === "false" && night.log_notes) return false;
     if (!wanted) return true;
     return [events.title, events.venues?.name, events.venues?.city, ...artistNames(night)].some(
       (text) => text && fold(text).includes(wanted)

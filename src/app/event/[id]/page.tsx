@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatEventDate, today } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { loadPhotos, loadPosters } from "@/lib/entry-media";
+import type { EntryNotes } from "@/lib/types";
 import { DeleteEntry } from "./delete-entry";
 import { EntryMedia } from "./entry-media";
 
@@ -48,7 +49,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const entry = auth?.claims
     ? await supabase
         .from("logs")
-        .select("status, rating, review_text, log_artist_ratings ( artist_id, rating )")
+        .select("status, rating, log_notes ( body ), log_artist_ratings ( artist_id, rating )")
         .eq("user_id", auth.claims.sub)
         .eq("event_id", id)
         .maybeSingle()
@@ -56,6 +57,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   // Saying "not in your diary" when we could not read it would invite a second, overwriting entry.
   if (entry?.error) throw new Error("Could not load your saved log for this event.");
   const log = entry?.data;
+  const notes = (log?.log_notes as unknown as EntryNotes)?.body;
 
   const userId = auth?.claims.sub;
   const [photos, posters] = log && userId
@@ -157,7 +159,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                       </ul>
                     </div>
                   )}
-                  {log.review_text && <p className="whitespace-pre-wrap break-words text-sm text-zinc-200">{log.review_text}</p>}
+                  {notes && <p className="whitespace-pre-wrap break-words text-sm text-zinc-200">{notes}</p>}
                   {planPassed && <p className="text-sm text-accent">{t.event.didYouGo}</p>}
                   <Link href={formHref} className="block">
                     <Button variant={planPassed ? "neon" : "secondary"} className="w-full">

@@ -11,7 +11,7 @@ Two shows on the same tour are never the same night, so Gigboxd is built around 
 - **Look back** on a timeline by year, with your most seen band, your most visited venue and the cities you've been to.
 - **Give every night a poster**: concerts without an image get a pixel-art one, and you can pick another scene or use a photo of your own.
 - **Show your favourites**: pin up to six nights to your profile and follow other people.
-- **Choose what others see**: plans, photos and ratings per artist are visible only to you, and the whole diary can be made private.
+- **Choose what others see**: plans, notes, photos and ratings per artist are visible only to you, and the whole diary can be made private.
 
 ## Status
 
@@ -54,6 +54,7 @@ New project: run `schema.sql`. Existing project: run the files in `migrations/` 
 8. `20261230120000_log_photos_and_posters.sql`
 9. `20261230200000_private_plans.sql`
 10. `20261230210000_search_and_hardening.sql`
+11. `20261230220000_private_notes.sql`
 
 Sample data: `seed.sql` (three concerts, removed by `unseed.sql`) or the larger [Andalusian sample](datos/pruebas/README.md).
 
