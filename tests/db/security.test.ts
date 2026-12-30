@@ -51,10 +51,12 @@ const ARTIST_RATINGS = "migrations/20261230002918_log_artist_ratings.sql";
 
 const PHOTOS = "migrations/20261230120000_log_photos_and_posters.sql";
 
+const PRIVATE_PLANS = "migrations/20261230200000_private_plans.sql";
+
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS, PRIVATE_PLANS]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -158,6 +160,20 @@ describe.each([
       expect(await visible(BOB, table), `other user ${table}`).toBe(0);
       expect(await visible(null, table), `signed out ${table}`).toBe(0);
     }
+  });
+
+  it("shows the plans of a public profile only to their owner", async () => {
+    const event = (await as(db, BOB, () => logGig(db, { title: "Soon", date: "2099-01-01", status: "Going", rating: null }))).rows[0].log_gig;
+    const visible = async (viewer: string | null) =>
+      (await as(db, viewer, () => db.query("SELECT 1 FROM public.logs WHERE event_id = $1", [event]))).rows.length;
+
+    expect([await visible(BOB), await visible(ALICE), await visible(null)]).toEqual([1, 0, 0]);
+
+    // Once the night has been lived, it is part of the public diary, and can still be edited.
+    const updated = await as(db, BOB, () => db.query("UPDATE public.logs SET status = 'Attended' WHERE event_id = $1 RETURNING id", [event]));
+    expect(updated.rows).toHaveLength(1);
+    expect([await visible(ALICE), await visible(null)]).toEqual([1, 1]);
+    await db.query("DELETE FROM public.events WHERE id = $1", [event]);
   });
 
   it("keeps personal ratings independent, private and tied to this entry", async () => {

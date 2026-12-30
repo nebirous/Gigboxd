@@ -127,10 +127,11 @@ CREATE POLICY "Public read access for event_artists." ON public.event_artists FO
 
 -- Catalogue writes go through public.log_gig() or the server's secret key.
 
--- Logs: Public read, User write
-CREATE POLICY "Logs are visible to their owner or for public profiles." ON public.logs FOR SELECT
+-- Logs: nights attended follow the profile's privacy; plans are only for their owner
+CREATE POLICY "Owners see all their logs, others only nights attended by public profiles." ON public.logs FOR SELECT
   USING (user_id = (SELECT auth.uid())
-    OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = logs.user_id AND p.is_public));
+    OR (status = 'Attended'
+      AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = logs.user_id AND p.is_public)));
 CREATE POLICY "Users can insert own logs." ON public.logs FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Users can update own logs." ON public.logs FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete own logs." ON public.logs FOR DELETE USING (auth.uid() = user_id);
