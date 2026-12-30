@@ -55,8 +55,11 @@ export default async function ProfilePage() {
         id,
         title,
         date,
+        end_date,
         image_url,
-        is_festival
+        is_festival,
+        venues ( name, city ),
+        event_artists ( is_headliner, artists ( name ) )
       )
     `
     )

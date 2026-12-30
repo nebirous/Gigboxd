@@ -6,24 +6,15 @@ import { addBestGig } from "@/app/profile/[username]/actions";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import { formatEventDate } from "@/lib/format";
+import { Poster } from "@/components/ui/poster";
+import type { EventSummary } from "@/lib/types";
 
 export interface LogWithEvent {
   id: string;
   event_id: string;
   rating: number | null;
   created_at: string;
-  events: {
-    id: string;
-    title: string;
-    date: string;
-    image_url: string | null;
-    is_festival: boolean;
-    venues: {
-      name: string;
-      city: string;
-      country: string;
-    } | null;
-  } | null;
+  events: EventSummary | null;
 }
 
 interface BestGigsModalProps {
@@ -159,22 +150,8 @@ export function BestGigsModal({
                   disabled={isPending}
                   className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-zinc-900/80 transition-all group text-left disabled:opacity-50"
                 >
-                  {/* Thumbnail */}
-                  <div className="w-12 h-16 rounded-md overflow-hidden bg-zinc-800 flex-shrink-0 border border-zinc-700/50 group-hover:border-zinc-600 transition-colors">
-                    {event.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={event.image_url}
-                        alt={event.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-[8px] text-zinc-600 font-bold text-center px-1 leading-tight">
-                          {event.title}
-                        </span>
-                      </div>
-                    )}
+                  <div aria-hidden className="shrink-0">
+                    <Poster event={event} className="w-12" />
                   </div>
 
                   {/* Info */}
@@ -185,7 +162,7 @@ export function BestGigsModal({
                     <div className="flex items-center gap-3 mt-1">
                       <span className="flex items-center gap-1 text-xs text-zinc-500">
                         <Calendar size={10} />
-                        {formatEventDate(event.date, locale)}
+                        {formatEventDate(event.date, locale, event.end_date)}
                       </span>
                       {event.venues && (
                         <span className="flex items-center gap-1 text-xs text-zinc-500 truncate">

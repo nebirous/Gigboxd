@@ -15,6 +15,7 @@ export interface EventSummary {
   id: string;
   title: string;
   date: string;
+  end_date?: string | null;
   image_url: string | null;
   is_festival: boolean;
   venues?: VenueSummary | null;

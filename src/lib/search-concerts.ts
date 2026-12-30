@@ -14,13 +14,15 @@ export interface Concert {
   id: string;
   title: string;
   date: string;
+  end_date: string | null;
+  is_festival: boolean | null;
   image_url: string | null;
   venues: { id: string; name: string; city: string; country: string } | null;
   event_artists: { is_headliner: boolean; artists: { id: string; name: string } | null }[];
 }
 
 const COLUMNS =
-  "id, title, date, image_url, venues ( id, name, city, country ), event_artists ( is_headliner, artists ( id, name ) )";
+  "id, title, date, end_date, is_festival, image_url, venues ( id, name, city, country ), event_artists ( is_headliner, artists ( id, name ) )";
 const CANDIDATES = 200;
 const RESULTS = 20;
 

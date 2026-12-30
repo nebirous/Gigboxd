@@ -6,18 +6,13 @@ import { BestGigsModal, type LogWithEvent } from "./best-gigs-modal";
 import { removeBestGig } from "@/app/profile/[username]/actions";
 import { useRouter } from "next/navigation";
 import { Poster } from "@/components/ui/poster";
+import type { PosterEvent } from "@/lib/poster";
 
 export interface BestGigEntry {
   id: string;
   event_id: string;
   position: number;
-  events: {
-    id: string;
-    title: string;
-    date: string;
-    image_url: string | null;
-    is_festival: boolean;
-  } | null;
+  events: (PosterEvent & { id: string }) | null;
 }
 
 interface BestGigsSectionProps {

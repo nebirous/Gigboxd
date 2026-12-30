@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Search as SearchIcon, Music, Calendar, User, WifiOff } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
+import { Poster } from "@/components/ui/poster";
 import { useI18n } from "@/components/i18n-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { findConcerts } from "@/app/actions/search-events";
@@ -130,10 +131,10 @@ export default function DiscoverPage() {
               <Result
                 key={concert.id}
                 href={`/event/${concert.id}`}
-                imageUrl={concert.image_url}
-                title={concert.event_artists.map((link) => link.artists?.name).filter(Boolean).join(", ") || concert.title}
-                detail={[concert.title, concert.venues?.name, concert.venues?.city].filter(Boolean).join(" · ")}
-                meta={formatEventDate(concert.date, locale)}
+                image={<Poster event={concert} className="w-12" />}
+                title={(!concert.is_festival && concert.event_artists.map((link) => link.artists?.name).filter(Boolean).join(", ")) || concert.title}
+                detail={[!concert.is_festival && concert.title, concert.venues?.name, concert.venues?.city].filter(Boolean).join(" · ")}
+                meta={formatEventDate(concert.date, locale, concert.end_date)}
                 icon={<Calendar className="h-3.5 w-3.5 shrink-0" />}
               />
             ))}
@@ -169,9 +170,10 @@ export default function DiscoverPage() {
   );
 }
 
-function Result({ href, imageUrl, title, detail, meta, icon }: {
+function Result({ href, image, imageUrl, title, detail, meta, icon }: {
   href: string;
-  imageUrl: string | null;
+  image?: React.ReactNode;
+  imageUrl?: string | null;
   title: string;
   detail?: string;
   meta: string;
@@ -181,13 +183,13 @@ function Result({ href, imageUrl, title, detail, meta, icon }: {
     <Link href={href}>
       <Card className="hover:border-neon-cyan/30 transition-all">
         <CardContent className="p-3 flex items-center gap-4">
-          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-800 flex items-center justify-center">
-            {imageUrl ? (
+          <div aria-hidden className={`flex w-16 shrink-0 items-center justify-center ${image ? "" : "h-16 overflow-hidden rounded-xl bg-zinc-800"}`}>
+            {image ?? (imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imageUrl} alt="" className="h-full w-full object-cover" />
             ) : (
               <Music className="text-zinc-500" />
-            )}
+            ))}
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base font-semibold text-zinc-100">{title}</h3>
