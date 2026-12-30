@@ -1,12 +1,15 @@
-export default function ErrorPage() {
-    return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-zinc-950 text-white gap-4">
-        <h1 className="text-4xl font-bold text-fuchsia-500 font-outfit">Oops!</h1>
-        <p className="text-zinc-400">Sorry, something went wrong with the authentication process.</p>
-        <a href="/login" className="rounded-lg bg-zinc-800 px-4 py-2 hover:bg-zinc-700 transition">
-            Go back to Login
-        </a>
-      </div>
-    );
-  }
-  
+import Link from "next/link";
+import { AuthCard, authLink } from "@/components/auth/auth-card";
+import { getI18n } from "@/lib/i18n/server";
+
+export default async function ErrorPage() {
+  const { t } = await getI18n();
+
+  return (
+    <AuthCard
+      title={t.auth.failedTitle}
+      error="generic"
+      footer={<Link href="/login" className={authLink}>{t.auth.backToLogin}</Link>}
+    />
+  );
+}

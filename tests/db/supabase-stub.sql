@@ -14,3 +14,6 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated;
+GRANT USAGE ON SCHEMA storage TO anon, authenticated;
+GRANT ALL ON storage.objects TO anon, authenticated;
+GRANT USAGE ON SEQUENCE storage.objects_id_seq TO anon, authenticated;

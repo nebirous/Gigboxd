@@ -1,17 +1,17 @@
 "use server";
 
+import { containsFolded, fold } from "@/lib/fold";
 import { createClient } from "@/utils/supabase/server";
 
 export async function searchVenues(query: string) {
-  if (!query || query.trim().length < 2) return [];
+  if (!query || fold(query).length < 2) return [];
 
   const supabase = await createClient();
 
-  // Search by name using ilike for case-insensitive partial match
   const { data, error } = await supabase
     .from("venues")
-    .select("id, name, city, country")
-    .ilike("name", `%${query.trim()}%`)
+    .select("*")
+    .like("search_name", containsFolded(query))
     .limit(5);
 
   if (error) {

@@ -16,6 +16,12 @@ CREATE TABLE public.profiles (
 
 CREATE UNIQUE INDEX profiles_username_lower_unique ON public.profiles (lower(username));
 
+-- Same rule as fold() in src/lib/fold.ts: no accents, no capitals.
+CREATE FUNCTION public.fold_text(value text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = '' AS $$
+  SELECT btrim(lower(regexp_replace(normalize(value, NFD), '[\u0300-\u036f·´`]', '', 'g')))
+$$;
+
 -- Artists
 CREATE TABLE public.artists (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
@@ -24,7 +30,8 @@ CREATE TABLE public.artists (
   disambiguation TEXT,
   image_url TEXT,
   genres TEXT[],
-  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
+  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()),
+  search_name TEXT GENERATED ALWAYS AS (public.fold_text(name)) STORED
 );
 
 -- Venues
@@ -36,7 +43,12 @@ CREATE TABLE public.venues (
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
   songkick_id TEXT UNIQUE,
-  ticketmaster_id TEXT UNIQUE
+  verified BOOLEAN NOT NULL DEFAULT FALSE, -- checked by the owner
+  province TEXT,
+  website TEXT,
+  source_url TEXT,
+  search_name TEXT GENERATED ALWAYS AS (public.fold_text(name)) STORED,
+  search_city TEXT GENERATED ALWAYS AS (public.fold_text(city)) STORED
 );
 
 CREATE UNIQUE INDEX venues_identity_unique
@@ -48,11 +60,12 @@ CREATE TABLE public.events (
   title TEXT NOT NULL,
   date DATE NOT NULL,
   venue_id UUID REFERENCES public.venues(id),
-  ticketmaster_id TEXT UNIQUE, -- Primary for future events
-  setlist_fm_id TEXT UNIQUE,   -- Primary for past events
   image_url TEXT,
   is_festival BOOLEAN DEFAULT FALSE,
-  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
+  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()),
+  end_date DATE, -- last day of a festival
+  search_title TEXT GENERATED ALWAYS AS (public.fold_text(title)) STORED,
+  CONSTRAINT events_end_after_start CHECK (end_date >= date)
 );
 
 -- Event Artists (Many-to-Many)
@@ -69,7 +82,7 @@ CREATE TABLE public.logs (
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   event_id UUID REFERENCES public.events(id) ON DELETE CASCADE,
   status TEXT CHECK (status IN ('Attended', 'Going')) NOT NULL,
-  rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
+  rating DECIMAL(2,1) CHECK (rating >= 0.5 AND rating <= 5.0),
   review_text TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
@@ -96,6 +109,13 @@ CREATE TABLE public.best_gigs (
   UNIQUE(user_id, event_id)
 );
 
+-- Lookups from the other side of each relation. log_posters needs none: its key already covers them.
+CREATE INDEX event_artists_artist_id_idx ON public.event_artists (artist_id);
+CREATE INDEX events_venue_id_idx ON public.events (venue_id);
+CREATE INDEX logs_event_id_idx ON public.logs (event_id);
+CREATE INDEX best_gigs_event_id_idx ON public.best_gigs (event_id);
+CREATE INDEX follows_following_id_idx ON public.follows (following_id);
+
 -- RLS: Row-Level Security Policies
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.artists ENABLE ROW LEVEL SECURITY;
@@ -108,7 +128,7 @@ ALTER TABLE public.best_gigs ENABLE ROW LEVEL SECURITY;
 
 -- Profiles: Anyone can read, only users can update their own
 CREATE POLICY "Public profiles are viewable by everyone." ON public.profiles FOR SELECT USING (true);
-CREATE POLICY "Users can insert their own profile." ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Users can insert their own profile." ON public.profiles FOR INSERT WITH CHECK ((SELECT auth.uid()) = id);
 CREATE POLICY "Users can update own profile." ON public.profiles FOR UPDATE TO authenticated
   USING ((SELECT auth.uid()) = id)
   WITH CHECK ((SELECT auth.uid()) = id);
@@ -121,26 +141,27 @@ CREATE POLICY "Public read access for event_artists." ON public.event_artists FO
 
 -- Catalogue writes go through public.log_gig() or the server's secret key.
 
--- Logs: Public read, User write
-CREATE POLICY "Logs are visible to their owner or for public profiles." ON public.logs FOR SELECT
+-- Logs: nights attended follow the profile's privacy; plans are only for their owner
+CREATE POLICY "Owners see all their logs, others only nights attended by public profiles." ON public.logs FOR SELECT
   USING (user_id = (SELECT auth.uid())
-    OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = logs.user_id AND p.is_public));
-CREATE POLICY "Users can insert own logs." ON public.logs FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update own logs." ON public.logs FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete own logs." ON public.logs FOR DELETE USING (auth.uid() = user_id);
+    OR (status = 'Attended'
+      AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = logs.user_id AND p.is_public)));
+CREATE POLICY "Users can insert own logs." ON public.logs FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can update own logs." ON public.logs FOR UPDATE USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can delete own logs." ON public.logs FOR DELETE USING ((SELECT auth.uid()) = user_id);
 
 -- Follows: Public read, User write
 CREATE POLICY "Public read access for follows." ON public.follows FOR SELECT USING (true);
-CREATE POLICY "Users can follow others." ON public.follows FOR INSERT WITH CHECK (auth.uid() = follower_id);
-CREATE POLICY "Users can unfollow." ON public.follows FOR DELETE USING (auth.uid() = follower_id);
+CREATE POLICY "Users can follow others." ON public.follows FOR INSERT WITH CHECK ((SELECT auth.uid()) = follower_id);
+CREATE POLICY "Users can unfollow." ON public.follows FOR DELETE USING ((SELECT auth.uid()) = follower_id);
 
 -- Best Gigs: Public read, owners can manage their pinned events
 CREATE POLICY "Best gigs are visible to their owner or for public profiles." ON public.best_gigs FOR SELECT
   USING (user_id = (SELECT auth.uid())
     OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = best_gigs.user_id AND p.is_public));
-CREATE POLICY "Users can insert own best_gigs." ON public.best_gigs FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update own best_gigs." ON public.best_gigs FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete own best_gigs." ON public.best_gigs FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own best_gigs." ON public.best_gigs FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can update own best_gigs." ON public.best_gigs FOR UPDATE USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can delete own best_gigs." ON public.best_gigs FOR DELETE USING ((SELECT auth.uid()) = user_id);
 
 -- Profile images are public; users may only manage files in their own folder.
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -170,15 +191,16 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
-REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC;
-
 CREATE OR REPLACE FUNCTION public.set_profile_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = TIMEZONE('utc'::text, NOW());
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
+
+-- Trigger functions are not callable through the API.
+REVOKE EXECUTE ON FUNCTION public.handle_new_user(), public.set_profile_updated_at() FROM PUBLIC, anon, authenticated;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
@@ -257,3 +279,168 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.log_gig FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.log_gig TO authenticated;
+
+-- Personal ratings belong to a diary entry and to an artist on that specific bill.
+CREATE TABLE public.log_artist_ratings (
+  user_id uuid NOT NULL,
+  event_id uuid NOT NULL,
+  artist_id uuid NOT NULL,
+  rating numeric NOT NULL CHECK (rating BETWEEN 0.5 AND 5 AND mod(rating, 0.5) = 0),
+  PRIMARY KEY (user_id, event_id, artist_id),
+  FOREIGN KEY (user_id, event_id) REFERENCES public.logs(user_id, event_id) ON DELETE CASCADE,
+  FOREIGN KEY (event_id, artist_id) REFERENCES public.event_artists(event_id, artist_id) ON DELETE CASCADE
+);
+CREATE INDEX log_artist_ratings_lineup_idx ON public.log_artist_ratings(event_id, artist_id);
+
+ALTER TABLE public.log_artist_ratings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.log_artist_ratings FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON public.log_artist_ratings TO authenticated;
+
+CREATE POLICY "Read own artist ratings" ON public.log_artist_ratings FOR SELECT TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+CREATE POLICY "Remove own artist ratings" ON public.log_artist_ratings FOR DELETE TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+CREATE POLICY "Rate artists on an attended multi-artist bill" ON public.log_artist_ratings FOR INSERT TO authenticated
+  WITH CHECK (
+    user_id = (SELECT auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.logs l JOIN public.events e ON e.id = l.event_id
+      WHERE l.user_id = log_artist_ratings.user_id AND l.event_id = log_artist_ratings.event_id
+        AND l.status = 'Attended' AND e.date <= (now() AT TIME ZONE 'Europe/Madrid')::date
+      FOR SHARE OF l
+    )
+    AND EXISTS (
+      SELECT 1 FROM public.event_artists ea
+      WHERE ea.event_id = log_artist_ratings.event_id AND ea.artist_id <> log_artist_ratings.artist_id
+    )
+  );
+
+-- Also cover status changes made directly through the Data API.
+CREATE FUNCTION public.clear_plan_artist_ratings() RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+BEGIN
+  DELETE FROM public.log_artist_ratings WHERE user_id = OLD.user_id AND event_id = OLD.event_id;
+  RETURN NEW;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.clear_plan_artist_ratings FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER clear_plan_artist_ratings AFTER UPDATE OF status ON public.logs
+  FOR EACH ROW WHEN (OLD.status = 'Attended' AND NEW.status = 'Going')
+  EXECUTE FUNCTION public.clear_plan_artist_ratings();
+
+-- Save the whole entry atomically. An omitted map preserves ratings, {} clears them.
+CREATE FUNCTION public.save_log_entry(
+  p_event_id uuid, p_status text, p_rating numeric, p_review text, p_artist_ratings jsonb DEFAULT NULL
+) RETURNS void
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+BEGIN
+  INSERT INTO public.logs (user_id, event_id, status, rating, review_text)
+  VALUES (auth.uid(), p_event_id, p_status, p_rating, p_review)
+  ON CONFLICT (user_id, event_id) DO UPDATE SET
+    status = excluded.status, rating = excluded.rating, review_text = excluded.review_text;
+
+  IF p_artist_ratings IS NOT NULL THEN
+    DELETE FROM public.log_artist_ratings WHERE user_id = auth.uid() AND event_id = p_event_id;
+    INSERT INTO public.log_artist_ratings (user_id, event_id, artist_id, rating)
+    SELECT auth.uid(), p_event_id, key::uuid, value::numeric FROM jsonb_each(p_artist_ratings);
+  END IF;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.save_log_entry FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.save_log_entry TO authenticated;
+
+-- Manual entry creates the artists first. Resolve names only within the resulting
+-- bill, failing the entire transaction if a name is missing or ambiguous.
+CREATE FUNCTION public.log_gig_with_ratings(
+  p_title text, p_date date, p_image_url text,
+  p_venue_name text, p_venue_city text, p_venue_country text,
+  p_status text, p_rating numeric, p_review text, p_bands jsonb
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+DECLARE
+  v_event uuid;
+BEGIN
+  v_event := public.log_gig(p_title, p_date, p_image_url, p_venue_name, p_venue_city,
+                            p_venue_country, p_status, p_rating, p_review, p_bands);
+  INSERT INTO public.log_artist_ratings (user_id, event_id, artist_id, rating)
+  SELECT auth.uid(), v_event,
+    (SELECT a.id FROM public.event_artists ea JOIN public.artists a ON a.id = ea.artist_id
+     WHERE ea.event_id = v_event AND lower(a.name) = lower(btrim(band->>'name'))),
+    (band->'rating')::numeric
+  FROM jsonb_array_elements(p_bands) AS band WHERE band ? 'rating';
+  RETURN v_event;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.log_gig_with_ratings FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.log_gig_with_ratings TO authenticated;
+
+-- Personal photos and the poster chosen for each diary entry. They live apart from
+-- public.logs because entries of a public profile can be read by anyone, and these cannot.
+CREATE TABLE public.log_photos (
+  user_id uuid NOT NULL,
+  event_id uuid NOT NULL,
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, event_id, id),
+  FOREIGN KEY (user_id, event_id) REFERENCES public.logs(user_id, event_id) ON DELETE CASCADE
+);
+
+-- No row means the automatic poster. Removing the chosen photo goes back to it.
+CREATE TABLE public.log_posters (
+  user_id uuid NOT NULL,
+  event_id uuid NOT NULL,
+  scene text CHECK (scene ~ '^[a-z]{1,20}$'),
+  photo_id uuid,
+  PRIMARY KEY (user_id, event_id),
+  FOREIGN KEY (user_id, event_id) REFERENCES public.logs(user_id, event_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id, event_id, photo_id) REFERENCES public.log_photos(user_id, event_id, id) ON DELETE CASCADE,
+  CONSTRAINT log_posters_one_choice CHECK (num_nonnulls(scene, photo_id) = 1)
+);
+
+ALTER TABLE public.log_photos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.log_posters ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.log_photos, public.log_posters FROM PUBLIC, anon, authenticated;
+GRANT SELECT, DELETE ON public.log_photos TO authenticated;
+GRANT INSERT (user_id, event_id) ON public.log_photos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.log_posters TO authenticated;
+
+CREATE POLICY "Read own photos" ON public.log_photos FOR SELECT TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+CREATE POLICY "Add own photos" ON public.log_photos FOR INSERT TO authenticated
+  WITH CHECK (user_id = (SELECT auth.uid()));
+CREATE POLICY "Remove own photos" ON public.log_photos FOR DELETE TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+CREATE POLICY "Manage own posters" ON public.log_posters FOR ALL TO authenticated
+  USING (user_id = (SELECT auth.uid()))
+  WITH CHECK (user_id = (SELECT auth.uid()));
+
+-- Twelve photos per entry. Locking the entry keeps simultaneous uploads honest.
+CREATE FUNCTION public.limit_log_photos() RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+BEGIN
+  PERFORM 1 FROM public.logs WHERE user_id = NEW.user_id AND event_id = NEW.event_id FOR UPDATE;
+  IF (SELECT count(*) FROM public.log_photos WHERE user_id = NEW.user_id AND event_id = NEW.event_id) >= 12 THEN
+    RAISE EXCEPTION 'photo_limit' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.limit_log_photos FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER limit_log_photos BEFORE INSERT ON public.log_photos
+  FOR EACH ROW EXECUTE FUNCTION public.limit_log_photos();
+
+-- Private files at <user>/<event>/<photo>.jpg. The row comes first, so nothing can be
+-- uploaded beyond the limit or outside an entry of one's own.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('log-photos', 'log-photos', FALSE, 5242880, ARRAY['image/jpeg']);
+
+CREATE POLICY "Read own photo files" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'log-photos' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
+CREATE POLICY "Upload own photo files" ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'log-photos' AND EXISTS (
+    SELECT 1 FROM public.log_photos p
+    WHERE p.user_id = (SELECT auth.uid())
+      AND objects.name = p.user_id || '/' || p.event_id || '/' || p.id || '.jpg'
+  ));
+CREATE POLICY "Remove own photo files" ON storage.objects FOR DELETE TO authenticated
+  USING (bucket_id = 'log-photos' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));

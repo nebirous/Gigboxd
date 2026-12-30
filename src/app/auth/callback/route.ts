@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { authUrl } from "@/lib/auth-messages";
 import { toLocalPath } from "@/lib/safe-path";
 
 export async function GET(request: NextRequest) {
@@ -32,8 +33,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const loginUrl = new URL("/login", request.url);
-  loginUrl.searchParams.set("error", "Your sign-in link is invalid or has expired.");
-  loginUrl.searchParams.set("next", nextPath);
-  return NextResponse.redirect(loginUrl);
+  return NextResponse.redirect(new URL(authUrl("/login", { error: "link", next: nextPath }), request.url));
 }

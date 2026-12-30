@@ -7,19 +7,25 @@ import { Search, Plus } from "lucide-react";
 import { clsx } from "clsx";
 import { Button } from "./button";
 import { LogGigModal } from "../log-gig-modal";
+import { useI18n } from "../i18n-provider";
+import { setLocale } from "@/app/actions/set-locale";
+import { LOCALES } from "@/lib/i18n/config";
 
 const navItems = [
-  { href: "/discover", label: "DISCOVER" },
-  { href: "/diary", label: "DIARY" },
-  { href: "/profile", label: "PROFILE" },
-];
+  { href: "/discover", key: "discover" },
+  { href: "/diary", key: "diary" },
+  { href: "/profile", key: "profile" },
+] as const;
+
+const AUTH_PAGES = ["/login", "/signup", "/forgot-password", "/reset-password", "/error"];
 
 export function TopNav() {
   const pathname = usePathname();
+  const { locale, t } = useI18n();
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
 
-  // Hide nav on login/signup pages
-  if (pathname === "/login" || pathname === "/error") return null;
+  // While signing in there is nowhere to go yet: only the name and the language.
+  const isAuthPage = AUTH_PAGES.includes(pathname);
 
   return (
     <>
@@ -36,7 +42,7 @@ export function TopNav() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-6">
+          {!isAuthPage && <div className="hidden md:flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -44,39 +50,55 @@ export function TopNav() {
                   key={item.href}
                   href={item.href}
                   className={clsx(
-                    "text-xs font-bold font-outfit tracking-wider transition-colors hover:text-white",
+                    "text-xs font-bold tracking-wider transition-colors hover:text-white",
                     isActive ? "text-white" : "text-zinc-400"
                   )}
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                 </Link>
               );
             })}
-          </div>
+          </div>}
         </div>
 
         {/* Right Side Actions */}
-        <div className="flex items-center gap-4">
-          <button className="text-zinc-400 hover:text-white transition-colors">
+        <div className="flex items-center gap-2">
+          <div className="flex" role="group" aria-label={t.nav.language}>
+            {LOCALES.map((option) => (
+              <button
+                key={option}
+                onClick={() => setLocale(option)}
+                aria-pressed={locale === option}
+                className={clsx(
+                  "h-11 min-w-9 text-xs font-bold uppercase transition-colors hover:text-white",
+                  locale === option ? "text-white" : "text-zinc-500"
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          {!isAuthPage && <>
+          <Link href="/discover" aria-label={t.nav.search} className="hidden h-11 w-11 items-center justify-center text-zinc-400 transition-colors hover:text-white md:flex">
             <Search size={20} strokeWidth={2} />
-          </button>
+          </Link>
           
           <div className="flex">
-            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="sm" className="hidden sm:flex gap-1.5 font-outfit font-bold rounded-lg h-8 px-4 text-xs">
+            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="sm" className="hidden sm:flex gap-1.5 font-bold rounded-lg h-8 px-4 text-xs">
               <Plus size={16} strokeWidth={3} />
-              LOG
+              {t.nav.log}
             </Button>
             {/* Mobile icon-only log button */}
-            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="icon" className="sm:hidden h-8 w-8 rounded-lg">
+            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="icon" aria-label={t.nav.logAria} className="sm:hidden rounded-lg">
               <Plus size={16} strokeWidth={3} />
             </Button>
           </div>
+          </>}
         </div>
 
       </div>
 
-      {/* Mobile Nav Links - Optional, can show as subnav or hamburger, but simple scrolling row is quick */}
-      <div className="flex md:hidden items-center justify-center gap-6 pb-3 px-4 overflow-x-auto no-scrollbar">
+      {!isAuthPage && <div className="flex md:hidden items-center justify-around px-2">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -84,15 +106,15 @@ export function TopNav() {
               key={item.href}
               href={item.href}
               className={clsx(
-                "text-[10px] font-bold font-outfit tracking-wider transition-colors hover:text-white whitespace-nowrap",
+                "flex h-11 flex-1 items-center justify-center text-xs font-bold tracking-wider transition-colors hover:text-white whitespace-nowrap",
                 isActive ? "text-white" : "text-zinc-400"
               )}
             >
-              {item.label}
+              {t.nav[item.key]}
             </Link>
           );
         })}
-      </div>
+      </div>}
       </nav>
 
       <LogGigModal isOpen={isLogModalOpen} onClose={() => setIsLogModalOpen(false)} />

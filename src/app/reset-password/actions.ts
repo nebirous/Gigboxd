@@ -1,28 +1,30 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { validatePassword } from "@/lib/auth";
+import { isLongEnough } from "@/lib/auth";
+import { authErrorCode, authUrl } from "@/lib/auth-messages";
 import { createClient } from "@/utils/supabase/server";
 
 export async function resetPassword(formData: FormData) {
   const password = String(formData.get("password") || "");
   const passwordConfirmation = String(formData.get("passwordConfirmation") || "");
-  const passwordError = validatePassword(password);
 
-  if (passwordError) {
-    redirect(`/reset-password?error=${encodeURIComponent(passwordError)}`);
+  if (!isLongEnough(password)) {
+    redirect(authUrl("/reset-password", { error: "shortPassword" }));
   }
 
   if (password !== passwordConfirmation) {
-    redirect(`/reset-password?error=${encodeURIComponent("Passwords do not match.")}`);
+    redirect(authUrl("/reset-password", { error: "mismatch" }));
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
-    redirect(`/reset-password?error=${encodeURIComponent("This reset link is invalid or has expired. Request a new one.")}`);
+    // Anything that is not about the password itself means the link gave no valid session.
+    const code = authErrorCode(error);
+    redirect(authUrl("/reset-password", { error: code === "generic" ? "link" : code }));
   }
 
-  redirect(`/login?message=${encodeURIComponent("Your password has been updated. You can now log in.")}`);
+  redirect(authUrl("/login", { message: "passwordUpdated" }));
 }

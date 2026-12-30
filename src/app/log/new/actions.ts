@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { today } from "@/lib/format";
+import { databaseError, parseEntry } from "@/lib/log-entry";
 
 export async function createLogEntry(formData: FormData) {
   const supabase = await createClient();
@@ -12,46 +14,34 @@ export async function createLogEntry(formData: FormData) {
     redirect("/login");
   }
 
-  const userId = data.claims.sub;
+  const eventId = String(formData.get("eventId") || "");
+  if (!eventId) redirect("/discover");
 
-  const eventId = formData.get("eventId") as string;
-  const status = formData.get("status") as string;
-  const rawRating = formData.get("rating") as string;
-  const reviewText = formData.get("reviewText") as string;
+  const { data: event, error: readError } = await supabase.from("events")
+    .select("date, end_date, event_artists ( artist_id )").eq("id", eventId).maybeSingle();
+  if (readError) throw new Error("Could not load the event and its line-up.");
+  if (!event) redirect("/discover");
 
-  const rating = status !== "Going" && rawRating ? parseFloat(rawRating) : null;
+  const artistIds = event.event_artists.map((link) => link.artist_id);
+  const entry = parseEntry(formData, event.date, today(), artistIds, event.end_date);
+  if ("error" in entry) redirect(`/log/new?eventId=${eventId}&error=${entry.error}`);
 
-  if (!eventId || !["Attended", "Going"].includes(status)) {
-    redirect("/discover");
-  }
-
-  if (rating !== null && (!Number.isFinite(rating) || rating < 1 || rating > 5)) {
-    redirect(`/log/new?eventId=${eventId}&error=invalid-rating`);
-  }
-
-  // Insert or update (upsert) the log entry
-  const { error } = await supabase
-    .from("logs")
-    .upsert(
-      {
-        user_id: userId,
-        event_id: eventId,
-        status: status,
-        rating: rating,
-        review_text: reviewText || null,
-      },
-      { onConflict: "user_id,event_id" }
-    );
+  const { error } = await supabase.rpc("save_log_entry", {
+    p_event_id: eventId,
+    p_status: entry.status,
+    p_rating: entry.rating,
+    p_review: entry.review,
+    p_artist_ratings: entry.artistRatings,
+  });
 
   if (error) {
     console.error("Failed to save log entry:", error);
-    // You could return an error object here, but for simplicity we redirect back
-    redirect(`/event/${eventId}?error=Failed+to+save`);
+    redirect(`/log/new?eventId=${eventId}&error=${databaseError(error)}`);
   }
 
   revalidatePath("/profile");
   revalidatePath(`/profile/[username]`, "page");
   revalidatePath(`/event/${eventId}`);
-  
-  redirect("/profile");
+
+  redirect(`/event/${eventId}`);
 }

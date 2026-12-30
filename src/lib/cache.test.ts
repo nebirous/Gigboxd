@@ -8,7 +8,7 @@ vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => {
     const query = {
       select: () => query,
-      ilike: () => query,
+      like: () => query,
       limit: async () => ({ data: [{ id: "local" }] }),
       upsert: userClient.writes,
       insert: userClient.writes,

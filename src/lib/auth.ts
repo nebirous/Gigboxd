@@ -16,8 +16,4 @@ export async function getAuthCallbackUrl(nextPath: string) {
   return url.toString();
 }
 
-export function validatePassword(password: string) {
-  return password.length >= 8
-    ? null
-    : "Password must contain at least 8 characters.";
-}
+export const isLongEnough = (password: string) => password.length >= 8;

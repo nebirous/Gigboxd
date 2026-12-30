@@ -1,0 +1,402 @@
+[
+  {
+    "nombre": "Sala Malandar",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://salamalandar.com/",
+    "fuente_url": "https://salamalandar.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala Custom",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://salacustom.com/",
+    "fuente_url": "https://salacustom.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala X",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://lasalax.com/",
+    "fuente_url": "https://lasalax.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala Even",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://salaeven.com/",
+    "fuente_url": "https://salaeven.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "sin dudas conocidas, pero no se ha comprobado programación futura"
+  },
+  {
+    "nombre": "FUN CLUB",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://funclubsevilla.com/",
+    "fuente_url": "https://funclubsevilla.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Cartuja Center CITE",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://cartujacenter.com/",
+    "fuente_url": "https://cartujacenter.com/contacto/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "FIBES (Palacio de Congresos y Exposiciones)",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://fibes.es/",
+    "fuente_url": "https://fibes.es/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "en activo; recinto polivalente, no se ha comprobado programación musical"
+  },
+  {
+    "nombre": "Teatro de la Maestranza",
+    "ciudad": "Sevilla",
+    "provincia": "Sevilla",
+    "web": "https://www.teatrodelamaestranza.es/es/",
+    "fuente_url": "https://www.teatrodelamaestranza.es/es/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala París 15",
+    "ciudad": "Málaga",
+    "provincia": "Málaga",
+    "web": "https://paris15.es/",
+    "fuente_url": "https://paris15.es/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala Trinchera",
+    "ciudad": "Málaga",
+    "provincia": "Málaga",
+    "web": "https://salatrinchera.com/",
+    "fuente_url": "https://salatrinchera.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "sin dudas conocidas, pero no se ha comprobado programación futura"
+  },
+  {
+    "nombre": "La Cochera Cabaret",
+    "ciudad": "Málaga",
+    "provincia": "Málaga",
+    "web": "https://lacocheraentradas.com/",
+    "fuente_url": "https://lacocheraentradas.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Marenostrum Fuengirola",
+    "ciudad": "Fuengirola",
+    "provincia": "Málaga",
+    "web": "https://marenostrumfuengirola.com/",
+    "fuente_url": "https://marenostrumfuengirola.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "recinto al aire libre; la web está ya en la temporada 2027"
+  },
+  {
+    "nombre": "Starlite (Cantera de Nagüeles)",
+    "ciudad": "Marbella",
+    "provincia": "Málaga",
+    "web": "https://starlitefestival.com/es",
+    "fuente_url": "https://starlitefestival.com/es",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "recinto de temporada de verano"
+  },
+  {
+    "nombre": "Sala Planta Baja",
+    "ciudad": "Granada",
+    "provincia": "Granada",
+    "web": "https://plantabaja.club/",
+    "fuente_url": "https://plantabaja.club/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Industrial Copera",
+    "ciudad": "La Zubia",
+    "provincia": "Granada",
+    "web": "https://industrialcopera.net/",
+    "fuente_url": "https://industrialcopera.net/localizacion/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Auditorio Manuel de Falla",
+    "ciudad": "Granada",
+    "provincia": "Granada",
+    "web": "https://manueldefalla.org/",
+    "fuente_url": "https://manueldefalla.org/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala El Tren",
+    "ciudad": "Granada",
+    "provincia": "Granada",
+    "web": null,
+    "fuente_url": "https://www.taquilla.com/armilla/sala-el-tren-armilla-granada",
+    "consultado": "2026-12-29",
+    "verificado": false,
+    "estado": "dudosa: sin web oficial localizada; solo agregadores. Las fuentes no aclaran si es Granada o Armilla"
+  },
+  {
+    "nombre": "Sala Hangar",
+    "ciudad": "Córdoba",
+    "provincia": "Córdoba",
+    "web": "https://salahangar.com/",
+    "fuente_url": "https://salahangar.com/contacto/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala Impala",
+    "ciudad": "Córdoba",
+    "provincia": "Córdoba",
+    "web": "https://salaimpala.es/",
+    "fuente_url": "https://salaimpala.es/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Ambigú Axerquía",
+    "ciudad": "Córdoba",
+    "provincia": "Córdoba",
+    "web": "https://ambiguaxerquia.es/",
+    "fuente_url": "https://ambiguaxerquia.es/la-sala",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Gran Teatro de Córdoba",
+    "ciudad": "Córdoba",
+    "provincia": "Córdoba",
+    "web": "https://teatrocordoba.es/",
+    "fuente_url": "https://teatrocordoba.es/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala M100",
+    "ciudad": "Córdoba",
+    "provincia": "Córdoba",
+    "web": "https://salam100.com/",
+    "fuente_url": "https://salam100.com/",
+    "consultado": "2026-12-29",
+    "verificado": false,
+    "estado": "dudosa: la web existe, pero no se pudo leer agenda ni dirección"
+  },
+  {
+    "nombre": "La Guarida del Ángel",
+    "ciudad": "Jerez de la Frontera",
+    "provincia": "Cádiz",
+    "web": "https://laguaridadelangel.com/",
+    "fuente_url": "https://laguaridadelangel.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Sala Paúl",
+    "ciudad": "Jerez de la Frontera",
+    "provincia": "Cádiz",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/sala-paul",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "dudosa: ficha de la Junta sin fecha y con dos direcciones distintas según la ficha; sin agenda 2027 comprobada"
+  },
+  {
+    "nombre": "Momart Theatre",
+    "ciudad": "Cádiz",
+    "provincia": "Cádiz",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/momart-theatre",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "dudosa: ficha de la Junta sin fecha; web propia no localizada"
+  },
+  {
+    "nombre": "Gran Teatro Falla",
+    "ciudad": "Cádiz",
+    "provincia": "Cádiz",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/gran-teatro-falla",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "sin dudas conocidas, pero no se ha comprobado programación futura"
+  },
+  {
+    "nombre": "Casa Colón",
+    "ciudad": "Huelva",
+    "provincia": "Huelva",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/casa-colon",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Gran Teatro de Huelva",
+    "ciudad": "Huelva",
+    "provincia": "Huelva",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/evento/gran-teatro-y-casa-colon-de-huelva",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "sin dudas conocidas, pero no se ha comprobado programación futura"
+  },
+  {
+    "nombre": "Teatro del Mar",
+    "ciudad": "Punta Umbría",
+    "provincia": "Huelva",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/teatro-del-mar",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "en activo (actividades en 2027); no se han comprobado conciertos futuros"
+  },
+  {
+    "nombre": "Recinto Musical Surfasaurus",
+    "ciudad": "Matalascañas (Almonte)",
+    "provincia": "Huelva",
+    "web": "https://www.surfasaurus.com/",
+    "fuente_url": "https://www.surfasaurus.com/",
+    "consultado": "2026-12-29",
+    "verificado": false,
+    "estado": "dudosa: la web no muestra contenido legible; probable recinto de verano"
+  },
+  {
+    "nombre": "Theatre Social Club",
+    "ciudad": "Huelva",
+    "provincia": "Huelva",
+    "web": "https://theatresocialclub.es/",
+    "fuente_url": "https://theatresocialclub.es/",
+    "consultado": "2026-12-29",
+    "verificado": false,
+    "estado": "dudosa: la web la presenta como discoteca; música en directo no comprobada"
+  },
+  {
+    "nombre": "Mandala Mirador",
+    "ciudad": "Huelva",
+    "provincia": "Huelva",
+    "web": null,
+    "fuente_url": "https://qconciertos.es/salas/mandala-mirador-huelva/",
+    "consultado": "2026-12-29",
+    "verificado": false,
+    "estado": "dudosa: solo agregador"
+  },
+  {
+    "nombre": "Clasijazz",
+    "ciudad": "Almería",
+    "provincia": "Almería",
+    "web": "https://clasijazz.com/",
+    "fuente_url": "https://clasijazz.com/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "La Guajira",
+    "ciudad": "Almería",
+    "provincia": "Almería",
+    "web": "https://laguajiradealmeria.com/",
+    "fuente_url": "https://laguajiradealmeria.com/local/la-guajira/",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Auditorio Municipal Maestro Padilla",
+    "ciudad": "Almería",
+    "provincia": "Almería",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/auditorio-municipal-maestro-padilla",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "sin dudas conocidas, pero no se ha comprobado programación futura"
+  },
+  {
+    "nombre": "Teatro Infanta Leonor",
+    "ciudad": "Jaén",
+    "provincia": "Jaén",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/planes-de-ocio/conciertos-en-jaen-agenda-de-conciertos-festivales-y-espectaculos-mas-informacion-y",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "abierta: la fuente anuncia programación reciente o futura"
+  },
+  {
+    "nombre": "Auditorio de la Alameda",
+    "ciudad": "Jaén",
+    "provincia": "Jaén",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/planes-de-ocio/conciertos-en-jaen-agenda-de-conciertos-festivales-y-espectaculos-mas-informacion-y",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "recinto al aire libre; sin dudas conocidas"
+  },
+  {
+    "nombre": "Plaza de Toros de Úbeda",
+    "ciudad": "Úbeda",
+    "provincia": "Jaén",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/planes-de-ocio/conciertos-en-jaen-agenda-de-conciertos-festivales-y-espectaculos-mas-informacion-y",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "recinto de temporada; concierto anunciado para julio de 2027"
+  },
+  {
+    "nombre": "Café Teatro Central",
+    "ciudad": "Baeza",
+    "provincia": "Jaén",
+    "web": null,
+    "fuente_url": "https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/espacios/cafe-teatro-central",
+    "consultado": "2026-12-29",
+    "verificado": true,
+    "estado": "ficha de la Junta sin fecha; programación actual no comprobada"
+  },
+  {
+    "nombre": "Sala Kharma",
+    "ciudad": "Jaén",
+    "provincia": "Jaén",
+    "web": "https://salakharma.com/",
+    "fuente_url": "https://salakharma.com/",
+    "consultado": "2026-12-29",
+    "verificado": false,
+    "estado": "dudosa: la web no muestra contenido; actividad no comprobada"
+  }
+]

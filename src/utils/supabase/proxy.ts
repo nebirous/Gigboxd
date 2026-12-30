@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   // public keys every time, making it safe to trust in server-side code.
   const { data } = await supabase.auth.getClaims();
 
-  const isProtectedRoute = ["/profile", "/diary", "/log/new"].some(
+  const isProtectedRoute = ["/profile", "/diary", "/log/new", "/settings"].some(
     (route) => request.nextUrl.pathname === route || request.nextUrl.pathname.startsWith(`${route}/`)
   );
 

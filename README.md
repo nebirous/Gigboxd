@@ -15,8 +15,8 @@ Install dependencies with `npm ci`. Configure a dedicated Supabase project as de
 ## Environment
 
 `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-Saving artists from MusicBrainz (no API key; free for non-commercial use only) and
-caching Ticketmaster and Setlist.fm results also needs `SUPABASE_SECRET_KEY`
+Saving artists from MusicBrainz (no API key; free for non-commercial use only) also
+needs `SUPABASE_SECRET_KEY`
 (server only, never prefix it with `NEXT_PUBLIC_`).
 
 ## Database
@@ -26,8 +26,3 @@ New project: run `schema.sql`. Existing project: run the files in `migrations/` 
 ## Checks
 
 Run `npm run lint`, `npm test` and `npm run build`. For end-to-end checks, see [manual testing](MANUAL_TESTING.md).
-
-## AI-assisted development
-
-> [!IMPORTANT]
-> **AI Documentation**: For AI coding tools, please refer to [AI_CONTEXT.md](./AI_CONTEXT.md) for a comprehensive overview of the tech stack, architecture, and coding patterns.
