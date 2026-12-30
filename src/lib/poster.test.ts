@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dictionaries } from "./i18n/dictionaries";
 import { fitHeading, posterText } from "./poster";
 import { drawScene, SCENES } from "./poster-pixel";
 import { MOTIFS, PALETTES, randomFrom } from "./poster-art";
@@ -42,6 +43,18 @@ describe("posterText", () => {
     expect(new Set(dates.map((date) => JSON.stringify(art(date).shapes))).size).toBe(dates.length);
     expect(art(dates[0])).toEqual(art(dates[0]));
   });
+});
+
+it("draws the chosen scene, and the usual one if it is unknown", () => {
+  const art = (scene?: string) => JSON.stringify(posterText({ title: "Tour", date: "2024-05-01", custom: { scene } }).art);
+  expect(art("raven")).not.toBe(art("cassette"));
+  expect(art("gone")).toBe(art());
+});
+
+it("has a name in both languages for every scene", () => {
+  for (const { media } of Object.values(dictionaries)) {
+    expect(Object.keys(media.scenes).sort()).toEqual(SCENES.map(({ name }) => name).sort());
+  }
 });
 
 it("draws every scene inside the canvas, whatever the seed", () => {

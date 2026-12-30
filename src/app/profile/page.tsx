@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Rating } from "@/components/ui/rating";
 import { BestGigsSection } from "@/components/profile/best-gigs-section";
 import Link from "next/link";
+import { loadPosters, withPoster } from "@/lib/entry-media";
 import { ProfileHeader } from "@/components/profile/profile-header";
 
 export default async function ProfilePage() {
@@ -25,7 +26,7 @@ export default async function ProfilePage() {
     .single();
 
   // Fetch the user's logs (Diary entries)
-  const { data: logs, error: logsError } = await supabase
+  const { data: savedLogs, error: logsError } = await supabase
     .from("logs")
     .select(
       `
@@ -46,7 +47,7 @@ export default async function ProfilePage() {
     .order("created_at", { ascending: false });
 
   // Fetch the user's best gigs
-  const { data: bestGigs, error: bestGigsError } = await supabase
+  const { data: savedGigs, error: bestGigsError } = await supabase
     .from("best_gigs")
     .select(
       `
@@ -65,6 +66,11 @@ export default async function ProfilePage() {
     )
     .eq("user_id", userId)
     .order("position", { ascending: true });
+
+  // Chosen posters and photos are only for their owner.
+  const posters = await loadPosters(supabase, userId);
+  const logs = savedLogs?.map((log) => ({ ...log, events: withPoster(log.events, posters) }));
+  const bestGigs = savedGigs?.map((gig) => ({ ...gig, events: withPoster(gig.events, posters) }));
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-200">

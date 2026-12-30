@@ -5,6 +5,7 @@ import { ProfileHeader } from "@/components/profile/profile-header";
 import { DiaryFilters } from "@/components/profile/diary-filters";
 import { TimelineNight } from "@/components/profile/diary-timeline";
 import { artistNames, buildDiary, type Count, type DiaryEntry, type DiaryFilter, type Night } from "@/lib/diary";
+import { loadPosters, withPoster } from "@/lib/entry-media";
 import { formatEventDate, today } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -38,9 +39,11 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
 
   if (error) console.error("Error fetching the diary:", error);
 
-  const diary = buildDiary((data ?? []) as unknown as DiaryEntry[], today(), filter);
-  // Plans say where someone is going to be, so only their owner sees them.
+  // Plans say where someone is going to be, so only their owner sees them. The same goes for chosen posters.
   const isOwner = auth.claims.sub === profile.id;
+  const posters = isOwner ? await loadPosters(supabase, profile.id) : new Map();
+  const entries = ((data ?? []) as unknown as DiaryEntry[]).map((entry) => ({ ...entry, events: withPoster(entry.events, posters) }));
+  const diary = buildDiary(entries, today(), filter);
   const path = `/profile/${username}/gigs`;
 
   const yearHref = (year?: string) => {

@@ -11,6 +11,8 @@ export function Poster({ event, className = "" }: { event: PosterEvent; classNam
   const { palette, shapes } = art;
   const { size, height } = fitHeading(heading);
   const venue = event.venues;
+  const photo = event.custom?.photoUrl;
+  const image = photo ?? (event.custom?.scene ? null : event.image_url);
 
   return (
     <div
@@ -19,7 +21,7 @@ export function Poster({ event, className = "" }: { event: PosterEvent; classNam
       title={event.title}
       className={`@container relative aspect-[2/3] overflow-hidden rounded-[4px] transition-shadow hover:ring-2 hover:ring-accent ${className}`}
     >
-      <svg viewBox={PIXEL_VIEW_BOX} shapeRendering="crispEdges" className="absolute inset-0 h-full w-full" style={{ background: palette.top }}>
+      <svg viewBox={PIXEL_VIEW_BOX} shapeRendering="crispEdges" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" style={{ background: palette.top }}>
         {shapes.map((shape, i) => <path key={i} d={shape.d} fill={shape.fill} />)}
       </svg>
 
@@ -59,8 +61,8 @@ export function Poster({ event, className = "" }: { event: PosterEvent; classNam
         )}
       </div>
 
-      {event.image_url && (
-        <PosterImage src={event.image_url}>
+      {image && (
+        <PosterImage src={image} fill={Boolean(photo)}>
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2 pt-6">
             <p className="line-clamp-3 font-display text-[13px] font-semibold leading-tight text-white">{event.title}</p>
             {date && <p className="mt-0.5 text-[11px] text-zinc-400">{date.year}</p>}

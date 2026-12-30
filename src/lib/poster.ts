@@ -9,6 +9,8 @@ export interface PosterEvent {
   image_url?: string | null;
   is_festival?: boolean | null;
   venues?: { name: string; city: string } | null;
+  /** What the owner picked instead of the automatic poster. */
+  custom?: { scene?: string | null; photoUrl?: string } | null;
   event_artists?: { is_headliner?: boolean | null; artists?: { name: string } | null }[];
 }
 
@@ -42,7 +44,7 @@ export function posterText(event: PosterEvent) {
   const support = (named ? links.filter((link) => !leads.includes(link)) : [...headliners, ...links.filter((l) => !l.headliner)])
     .map((link) => link.name);
 
-  return { heading, support, date, art: pixelArt(heading.join(), event.date ?? "") };
+  return { heading, support, date, art: pixelArt(heading.join(), event.date ?? "", event.custom?.scene) };
 }
 
 const LINE = 0.88;

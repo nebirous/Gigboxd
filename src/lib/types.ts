@@ -1,3 +1,5 @@
+import type { PosterChoice } from "./entry-media";
+
 export interface VenueSummary {
   id?: string;
   name: string;
@@ -18,6 +20,7 @@ export interface EventSummary {
   end_date?: string | null;
   image_url: string | null;
   is_festival: boolean;
+  custom?: PosterChoice;
   venues?: VenueSummary | null;
   event_artists?: EventArtistLink[];
 }

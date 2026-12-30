@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Rating } from "@/components/ui/rating";
 import { BestGigsSection } from "@/components/profile/best-gigs-section";
 import Link from "next/link";
+import { loadPosters, withPoster } from "@/lib/entry-media";
 import { ProfileHeader } from "@/components/profile/profile-header";
 
 interface ProfilePageProps {
@@ -38,7 +39,7 @@ export default async function UserProfilePage({ params }: ProfilePageProps) {
   }
 
   // Fetch the target user's logs (Diary entries)
-  const { data: logs } = await supabase
+  const { data: savedLogs } = await supabase
     .from("logs")
     .select(
       `
@@ -59,7 +60,7 @@ export default async function UserProfilePage({ params }: ProfilePageProps) {
     .order("created_at", { ascending: false });
 
   // Fetch the target user's best gigs
-  const { data: bestGigs } = await supabase
+  const { data: savedGigs } = await supabase
     .from("best_gigs")
     .select(
       `
@@ -78,6 +79,11 @@ export default async function UserProfilePage({ params }: ProfilePageProps) {
     )
     .eq("user_id", profile.id)
     .order("position", { ascending: true });
+
+  // Chosen posters and photos are only for their owner.
+  const posters = currentUserId === profile.id ? await loadPosters(supabase, profile.id) : new Map();
+  const logs = savedLogs?.map((log) => ({ ...log, events: withPoster(log.events, posters) }));
+  const bestGigs = savedGigs?.map((gig) => ({ ...gig, events: withPoster(gig.events, posters) }));
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-200">

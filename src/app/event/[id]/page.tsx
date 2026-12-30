@@ -7,7 +7,9 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatEventDate, today } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { loadPhotos, loadPosters } from "@/lib/entry-media";
 import { DeleteEntry } from "./delete-entry";
+import { EntryMedia } from "./entry-media";
 
 interface EventPageProps {
   params: Promise<{
@@ -47,6 +49,13 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   if (entry?.error) throw new Error("Could not load your saved log for this event.");
   const log = entry?.data;
 
+  const userId = auth?.claims.sub;
+  const [photos, posters] = log && userId
+    ? await Promise.all([loadPhotos(supabase, userId, id), loadPosters(supabase, userId, id)])
+    : [null, null];
+  const choice = posters?.get(id) ?? null;
+  const image = choice ? choice.photoUrl : event.image_url;
+
   const venue = event.venues;
   const location = [venue?.name, venue?.city, venue?.country].filter(Boolean).join(", ");
   const links = (event.event_artists ?? []) as unknown as {
@@ -64,23 +73,23 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   return (
     <div className="min-h-screen pb-20">
       {/* Backdrop que se funde con el fondo */}
-      {event.image_url && (
+      {image && (
         <div className="relative h-56 w-full overflow-hidden md:h-96">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={event.image_url} alt="" aria-hidden className="mx-auto h-full w-full max-w-6xl object-cover opacity-55" />
+          <img src={image} alt="" aria-hidden className="mx-auto h-full w-full max-w-6xl object-cover opacity-55" />
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,var(--background)_75%)]" />
         </div>
       )}
 
-      <div className={`relative mx-auto max-w-5xl px-4 sm:px-6 ${event.image_url ? "-mt-24" : "pt-8"}`}>
+      <div className={`relative mx-auto max-w-5xl px-4 sm:px-6 ${image ? "-mt-24" : "pt-8"}`}>
         {error && (
           <div role="alert" className="mb-6 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
             {t.event.deleteError}
           </div>
         )}
         <div className="grid grid-cols-[110px_1fr] gap-5 md:grid-cols-[200px_1fr_260px] md:gap-8">
-          <Poster event={event} className="self-start shadow-2xl shadow-black" />
+          <Poster event={{ ...event, custom: choice }} className="self-start shadow-2xl shadow-black" />
 
           <div>
             <h1 className="font-display text-3xl font-semibold leading-tight text-white md:text-4xl">{event.title}</h1>
@@ -165,6 +174,18 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             </Link>
           </aside>
         </div>
+        {userId && photos && (
+          <EntryMedia
+            event={{
+              id: event.id, title: event.title, date: event.date, end_date: event.end_date, image_url: event.image_url,
+              is_festival: event.is_festival, venues: venue && { name: venue.name, city: venue.city },
+              event_artists: links.map((link) => ({ is_headliner: link.is_headliner, artists: link.artists })),
+            }}
+            userId={userId}
+            photos={photos}
+            choice={choice}
+          />
+        )}
       </div>
     </div>
   );

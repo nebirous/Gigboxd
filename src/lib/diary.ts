@@ -1,3 +1,5 @@
+import type { PosterChoice } from "./entry-media";
+
 /** Turns a person's entries into the timeline and the figures shown with it. */
 
 export interface DiaryEntry {
@@ -12,6 +14,7 @@ export interface DiaryEntry {
     end_date?: string | null;
     image_url: string | null;
     is_festival: boolean | null;
+    custom?: PosterChoice;
     venues: { id: string; name: string; city: string } | null;
     event_artists: { is_headliner: boolean | null; artists: { id: string; name: string } | null }[];
   } | null;

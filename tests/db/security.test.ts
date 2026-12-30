@@ -49,10 +49,12 @@ const VENUES = "migrations/20261230_venues_and_festivals.sql";
 
 const ARTIST_RATINGS = "migrations/20261230002918_log_artist_ratings.sql";
 
+const PHOTOS = "migrations/20261230120000_log_photos_and_posters.sql";
+
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -198,6 +200,61 @@ describe.each([
       await expect(as(db, ALICE, () => logGig(db, { title: "Invalid", rating: null, ...details }, true))).rejects.toThrow();
     }
     expect(await count(db, "events")).toBe(total);
+  });
+
+  it("keeps photos and chosen posters private, inside one's own entry and under the limit", async () => {
+    const event = (await as(db, BOB, () => logGig(db, { title: "Photos" }))).rows[0].log_gig;
+    const other = (await as(db, BOB, () => logGig(db, { title: "Other" }))).rows[0].log_gig;
+    const addPhoto = async (user: string, owner = user, night = event) => (await as(db, user, () => db.query<{ id: string }>(
+      "INSERT INTO public.log_photos (user_id, event_id) VALUES ($1,$2) RETURNING id", [owner, night],
+    ))).rows[0].id;
+    const upload = (user: string, path: string, bucket = "log-photos") => as(db, user, () => db.query(
+      "INSERT INTO storage.objects (bucket_id, name) VALUES ($1,$2)", [bucket, path],
+    ));
+    const setPoster = (user: string, scene: string | null, photo: string | null, owner = user) => as(db, user, () => db.query(
+      `INSERT INTO public.log_posters (user_id, event_id, scene, photo_id) VALUES ($1,$2,$3,$4)
+       ON CONFLICT (user_id, event_id) DO UPDATE SET scene = excluded.scene, photo_id = excluded.photo_id`, [owner, event, scene, photo],
+    ));
+    const posters = () => db.query<{ scene: string | null; photo_id: string | null }>(
+      "SELECT scene, photo_id FROM public.log_posters WHERE event_id = $1", [event]).then((r) => r.rows);
+
+    const photo = await addPhoto(BOB);
+    await upload(BOB, `${BOB}/${event}/${photo}.jpg`);
+    await setPoster(BOB, null, photo);
+
+    // Bob's profile is public, and still nobody else gets any of it.
+    for (const table of ["public.log_photos", "public.log_posters", "storage.objects"]) {
+      expect((await as(db, ALICE, () => db.query(`SELECT * FROM ${table}`))).rows, table).toEqual([]);
+      await as(db, ALICE, () => db.query(`DELETE FROM ${table}`));
+    }
+    await expect(as(db, null, () => db.query("SELECT * FROM public.log_photos"))).rejects.toThrow("permission denied");
+    await expect(as(db, null, () => db.query("SELECT * FROM public.log_posters"))).rejects.toThrow("permission denied");
+    expect((await as(db, null, () => db.query("SELECT * FROM storage.objects"))).rows).toEqual([]);
+    expect(await posters()).toEqual([{ scene: null, photo_id: photo }]);
+
+    await expect(addPhoto(ALICE, BOB)).rejects.toThrow("row-level security");
+    await expect(addPhoto(ALICE)).rejects.toThrow("foreign key");
+    await expect(setPoster(ALICE, "sea", null, BOB)).rejects.toThrow("row-level security");
+    // Files need a reserved place of their own.
+    await expect(upload(BOB, `${BOB}/${event}/${ALICE}.jpg`)).rejects.toThrow("row-level security");
+    await expect(upload(ALICE, `${BOB}/${event}/${photo}.jpg`)).rejects.toThrow("row-level security");
+
+    // One choice at a time, from this very night.
+    await expect(setPoster(BOB, "sea", photo)).rejects.toThrow("one_choice");
+    await expect(setPoster(BOB, null, null)).rejects.toThrow("one_choice");
+    await expect(setPoster(BOB, "<b>", null)).rejects.toThrow("check constraint");
+    await expect(setPoster(BOB, null, await addPhoto(BOB, BOB, other))).rejects.toThrow("foreign key");
+
+    await as(db, BOB, () => db.query("DELETE FROM public.log_photos WHERE id = $1", [photo]));
+    expect(await posters()).toEqual([]);
+
+    for (let i = 0; i < 12; i++) await addPhoto(BOB);
+    await expect(addPhoto(BOB)).rejects.toThrow("photo_limit");
+
+    await setPoster(BOB, "raven", null);
+    await as(db, BOB, () => db.query("DELETE FROM public.logs WHERE event_id = $1", [event]));
+    expect(await posters()).toEqual([]);
+    expect((await db.query("SELECT 1 FROM public.log_photos WHERE event_id = $1", [event])).rows).toEqual([]);
   });
 });
 

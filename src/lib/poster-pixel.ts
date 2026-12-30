@@ -750,14 +750,15 @@ const GOTHIC_PALETTES: Palette[] = [
   { top: "#17181c", topInk: "#ecebe6", bottom: "#c9c5bb", bottomInk: "#17181c", accent: "#b3293a" },
 ];
 
-const THEMES = [
+export const THEMES = [
   {
+    theme: "general",
     palettes: PALETTES,
     scenes: { sea, stage, cassette, city, critters, vinyl, mountains, boombox, desert, synth, ufo, skull, camp, guitar, speakers, equalizer },
   },
-  { palettes: OPERA_PALETTES, scenes: { curtain, masks, theatre, violin } },
-  { palettes: GOTHIC_PALETTES, scenes: { cathedral, graveyard, raven, candles, vampire, undead } },
-];
+  { theme: "opera", palettes: OPERA_PALETTES, scenes: { curtain, masks, theatre, violin } },
+  { theme: "gothic", palettes: GOTHIC_PALETTES, scenes: { cathedral, graveyard, raven, candles, vampire, undead } },
+] as const;
 
 export const SCENES = THEMES.flatMap(({ palettes, scenes }) =>
   Object.entries(scenes).map(([name, scene]) => ({ name, scene: scene as Scene, palettes }))
@@ -775,10 +776,12 @@ export function drawScene(scene: Scene, palette: Palette, random: Random) {
 /**
  * Each night draws its own scene. The colours follow the band, except that opera
  * and gothic scenes bring theirs, where the band again always gets the same ones.
+ * A chosen scene replaces the drawn lot; one that no longer exists is ignored.
  */
-export function pixelArt(band: string, night: string): { palette: Palette; shapes: Shape[] } {
+export function pixelArt(band: string, night: string, chosen?: string | null): { palette: Palette; shapes: Shape[] } {
   const random = randomFrom(`${band}|${night}`);
-  const { scene, palettes } = pick(SCENES, random);
+  const lot = pick(SCENES, random);
+  const { scene, palettes } = SCENES.find(({ name }) => name === chosen) ?? lot;
   const palette = pick(palettes, randomFrom(band));
   return { palette, shapes: drawScene(scene, palette, random) };
 }
