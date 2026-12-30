@@ -8,7 +8,7 @@ export default async function ProfilePage() {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("id, username").eq("id", auth.claims.sub).single();
+  const { data: profile } = await supabase.from("profiles").select("id, username, is_public").eq("id", auth.claims.sub).single();
   if (!profile) {
     const { t } = await getI18n();
     return (

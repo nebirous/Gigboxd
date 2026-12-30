@@ -129,6 +129,22 @@ describe.each([
     expect(rows[0]).toEqual({ touched: true });
   });
 
+  it("lets people edit only their own profile and picture, with a free and valid username", async () => {
+    const rename = (who: string, target: string, name: string) =>
+      as(db, who, () => db.query(`UPDATE public.profiles SET username = '${name}' WHERE id = '${target}' RETURNING id`));
+
+    expect((await rename(ALICE, ALICE, "alice")).rows).toHaveLength(1);
+    expect((await rename(BOB, ALICE, "hacked")).rows).toHaveLength(0);
+    await expect(rename(BOB, BOB, "alice")).rejects.toMatchObject({ code: "23505" });
+    await expect(rename(BOB, BOB, "No Valid")).rejects.toMatchObject({ code: "23514" });
+
+    const upload = (who: string) =>
+      as(db, who, () => db.query(`INSERT INTO storage.objects (bucket_id, name) VALUES ('avatars', '${ALICE}/x.jpg')`));
+    await upload(ALICE);
+    await expect(upload(BOB)).rejects.toThrow("row-level security");
+    await db.exec("DELETE FROM storage.objects");
+  });
+
   it("hides the diary and best gigs of a private profile from everyone else", async () => {
     await db.exec(`
       INSERT INTO public.best_gigs (user_id, event_id, position) SELECT '${ALICE}', id, 0 FROM public.events LIMIT 1;

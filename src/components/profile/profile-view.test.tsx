@@ -28,8 +28,8 @@ const night = (id: string, date: string, is_festival = false) => ({
   events: { id, title: id, date, image_url: null, is_festival, venues: null, event_artists: [] },
 });
 
-const render = async (isOwner: boolean) =>
-  renderToStaticMarkup(await ProfileView({ profile: { id: "u", username: "ana" }, isOwner, path: "/profile/ana" }));
+const render = async (isOwner: boolean, username = "ana", is_public = true) =>
+  renderToStaticMarkup(await ProfileView({ profile: { id: "u", username, is_public }, isOwner, path: "/profile/ana" }));
 
 beforeEach(() => {
   db.logs = { data: [], error: null };
@@ -50,6 +50,18 @@ it("offers to add things only on your own profile", async () => {
   const visited = await render(false);
   expect(visited).not.toContain("<button");
   expect(visited).not.toContain("/discover");
+});
+
+it("says a diary is private instead of empty, except to its owner", async () => {
+  expect(await render(false, "ana", false)).toContain("Este diario es privado");
+  expect(await render(true, "ana", false)).not.toContain("Este diario es privado");
+});
+
+it("asks for a username only while it is the provisional one, and only its owner", async () => {
+  const provisional = "user_0123456789abcdef01";
+  expect(await render(true, provisional)).toContain("/settings");
+  expect(await render(false, provisional)).not.toContain("/settings");
+  expect(await render(true)).not.toContain("/settings");
 });
 
 it("links each favourite to its night", async () => {

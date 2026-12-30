@@ -4,6 +4,7 @@ import { ProfileHeader } from "@/components/profile/profile-header";
 import { Poster } from "@/components/ui/poster";
 import { Rating } from "@/components/ui/rating";
 import { loadPosters, withPoster } from "@/lib/entry-media";
+import { isGeneratedUsername } from "@/lib/profile-validation";
 import { getI18n } from "@/lib/i18n/server";
 import type { AttendedLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
@@ -15,7 +16,7 @@ const EVENT = `events ( id, title, date, end_date, image_url, is_festival,
 const SHOWN = 6;
 
 interface ProfileViewProps {
-  profile: { id: string; username: string };
+  profile: { id: string; username: string; is_public: boolean };
   isOwner: boolean;
   path: string;
 }
@@ -24,6 +25,15 @@ interface ProfileViewProps {
 export async function ProfileView({ profile, isOwner, path }: ProfileViewProps) {
   const supabase = await createClient();
   const { t } = await getI18n();
+
+  if (!isOwner && !profile.is_public) {
+    return (
+      <main className="mx-auto max-w-5xl p-4 pb-16 pt-10 sm:px-6">
+        <ProfileHeader userId={profile.id} currentPath={path} />
+        <p className="py-10 text-center text-zinc-400">{t.profile.isPrivate}</p>
+      </main>
+    );
+  }
 
   // Chosen posters and photos are only for their owner.
   const [savedLogs, savedGigs, posters] = await Promise.all([
@@ -48,6 +58,13 @@ export async function ProfileView({ profile, isOwner, path }: ProfileViewProps) 
   return (
     <main className="mx-auto max-w-5xl p-4 pb-16 pt-10 sm:px-6">
       <ProfileHeader userId={profile.id} currentPath={path} />
+
+      {isOwner && isGeneratedUsername(profile.username) && (
+        <Link href="/settings" className="mb-8 block rounded-xl border border-accent/40 px-4 py-3 hover:border-accent">
+          <span className="block font-semibold text-accent">{t.profile.pickUsername}</span>
+          <span className="block text-sm text-zinc-300">{t.profile.pickUsernameHint}</span>
+        </Link>
+      )}
 
       {(savedLogs.error || savedGigs.error) && (
         <p role="alert" className="mb-8 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">

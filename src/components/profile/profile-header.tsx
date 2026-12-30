@@ -1,10 +1,12 @@
 import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
-import { User } from "lucide-react";
 import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
+import { Avatar } from "./avatar";
 import { logout } from "@/app/login/actions";
 import { toggleFollow } from "@/app/profile/[username]/actions";
+
+const smallButton = "block rounded-lg border border-zinc-700 px-3 py-1 text-sm font-semibold text-zinc-400 hover:text-white";
 
 interface ProfileHeaderProps {
   userId?: string;
@@ -96,59 +98,51 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
   const bandsCount = uniqueArtistIds.size;
   const handleFollowToggle = toggleFollow.bind(null, profile.id, isFollowing);
 
+  const isHidden = !isOwnProfile && !profile.is_public;
   const isDiaryActive = currentPath.endsWith("/gigs");
 
   return (
     <>
       <div className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6 pb-6">
         <div className="flex items-center gap-6">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-zinc-800 text-zinc-500 overflow-hidden border border-zinc-700 shrink-0">
-            {profile.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={profile.avatar_url}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <User size={40} />
-            )}
-          </div>
-          <div className="flex flex-col pb-1">
-            <h1 className="text-3xl font-semibold text-white font-display">
+          <Avatar url={profile.avatar_url} />
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-semibold leading-tight text-white wrap-anywhere">
               {profile.full_name || profile.username}
             </h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
-              {!isOwnProfile ? (
+            <p className="text-sm text-zinc-400 wrap-anywhere">
+              @{profile.username}{profile.location && ` · ${profile.location}`}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {isOwnProfile ? (
+                <>
+                  <Link href="/settings" className={smallButton}>{t.profile.edit}</Link>
+                  <form action={logout}>
+                    <button className={smallButton}>{t.profile.logout}</button>
+                  </form>
+                </>
+              ) : (
                 <form action={handleFollowToggle}>
                   <button
                     type="submit"
-                    className={`text-sm font-semibold border rounded-lg px-3 py-1 transition-colors ${
-                      isFollowing
-                        ? "border-zinc-700 text-zinc-400 hover:text-white"
-                        : "border-accent text-accent hover:bg-accent/10"
-                    }`}
+                    className={isFollowing ? smallButton : "rounded-lg border border-accent px-3 py-1 text-sm font-semibold text-accent hover:bg-accent/10"}
                   >
                     {isFollowing ? t.profile.unfollow : t.profile.follow}
                   </button>
                 </form>
-              ) : (
-                <form action={logout}>
-                  <button className="text-sm font-semibold text-zinc-400 hover:text-white border border-zinc-700 rounded-lg px-3 py-1">
-                    {t.profile.logout}
-                  </button>
-                </form>
               )}
-              <span className="text-sm text-zinc-400 wrap-anywhere">@{profile.username}</span>
             </div>
           </div>
         </div>
 
-        <dl className="grid w-full max-w-sm grid-cols-5 pb-1 md:flex md:w-auto md:max-w-none md:gap-x-8">
+        <dl className="flex w-full max-w-sm justify-around pb-1 md:w-auto md:max-w-none md:gap-x-8">
           {([
-            ["concerts", concertsCount],
-            ["bands", bandsCount],
-            ["festivals", festivalsCount],
+            // Nobody else can count a private diary: zeros would be false.
+            ...(isHidden ? [] : [
+              ["concerts", concertsCount],
+              ["bands", bandsCount],
+              ["festivals", festivalsCount],
+            ] as const),
             ["followers", followersCount ?? 0],
             ["following", followingCount ?? 0],
           ] as const).map(([key, count]) => (
@@ -159,6 +153,8 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
           ))}
         </dl>
       </div>
+
+      {profile.bio && <p className="mb-6 max-w-2xl whitespace-pre-line text-zinc-300 wrap-anywhere">{profile.bio}</p>}
 
       <nav aria-label={t.profile.sections} className="mb-8 flex justify-center gap-6 border-b border-zinc-800 md:justify-start">
         {([

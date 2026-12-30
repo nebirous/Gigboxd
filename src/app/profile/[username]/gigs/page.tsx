@@ -23,7 +23,7 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("id").eq("username", username).single();
+  const { data: profile } = await supabase.from("profiles").select("id, is_public").eq("username", username).single();
   if (!profile) notFound();
 
   // Everything at once: the figures need the whole history. Supabase caps a reply at 1000 rows.
@@ -58,7 +58,9 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
       <main className="mx-auto max-w-3xl p-4 pt-8 sm:px-6">
         <ProfileHeader username={username} currentPath={path} />
 
-        {error ? (
+        {!isOwner && !profile.is_public ? (
+          <p className="py-10 text-center text-zinc-400">{t.profile.isPrivate}</p>
+        ) : error ? (
           <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
             {t.diary.loadError}
           </div>

@@ -12,7 +12,7 @@ export default async function UserProfilePage({ params }: ProfilePageProps) {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("id, username").eq("username", username).single();
+  const { data: profile } = await supabase.from("profiles").select("id, username, is_public").eq("username", username).single();
   if (!profile) notFound();
 
   return <ProfileView profile={profile} isOwner={auth.claims.sub === profile.id} path={`/profile/${username}`} />;
