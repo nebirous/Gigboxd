@@ -1,0 +1,238 @@
+{
+  "festival": "Canela Party",
+  "consultado": "2026-12-29",
+  "nota_dia": "\"dia\" es la jornada del festival; las horas de madrugada (00:00-07:59) caen en el día natural siguiente.",
+  "edicion": "2026",
+  "ciudad": "Torremolinos",
+  "pais": "España",
+  "zona_horaria": "Europe/Madrid",
+  "fuente_url": "https://www.rockandrollarmy.com/magazine/2026/07/29/canela-party-2026-horarios/",
+  "fuente_oficial": false,
+  "transcripcion": "Texto de un medio que reproduce los horarios anunciados (29-07-2026). Sin contrastar con la fuente oficial; puede no reflejar cambios posteriores.",
+  "actuaciones": [
+    {
+      "dia": "2026-08-27",
+      "escenario": "Fistro",
+      "artista": "Me and the Bees",
+      "hora_inicio": "19:05",
+      "hora_fin": "19:45"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Jarl",
+      "artista": "Man/Woman/Chainsaw",
+      "hora_inicio": "19:45",
+      "hora_fin": "20:30"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Fistro",
+      "artista": "Geordie Greep",
+      "hora_inicio": "20:30",
+      "hora_fin": "21:20"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Jarl",
+      "artista": "Melody’s Echo Chamber",
+      "hora_inicio": "21:20",
+      "hora_fin": "22:05"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Fistro",
+      "artista": "Basement",
+      "hora_inicio": "22:05",
+      "hora_fin": "22:55"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Jarl",
+      "artista": "Unknown Mortal Orchestra",
+      "hora_inicio": "22:55",
+      "hora_fin": "23:45"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Fistro",
+      "artista": "Maruja",
+      "hora_inicio": "23:45",
+      "hora_fin": "00:35"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Jarl",
+      "artista": "Prostitute",
+      "hora_inicio": "00:35",
+      "hora_fin": "01:20"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Fistro",
+      "artista": "Speed",
+      "hora_inicio": "01:20",
+      "hora_fin": "02:10"
+    },
+    {
+      "dia": "2026-08-27",
+      "escenario": "Jarl",
+      "artista": "Baiuca",
+      "hora_inicio": "02:10",
+      "hora_fin": "03:00"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Fistro",
+      "artista": "Gazella",
+      "hora_inicio": "19:20",
+      "hora_fin": "20:10"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Jarl",
+      "artista": "Fuet!",
+      "hora_inicio": "20:10",
+      "hora_fin": "20:55"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Fistro",
+      "artista": "Ángeles Toledano",
+      "hora_inicio": "20:55",
+      "hora_fin": "21:40"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Jarl",
+      "artista": "Weird Nightmare",
+      "hora_inicio": "21:45",
+      "hora_fin": "22:35"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Fistro",
+      "artista": "Mannequin Pussy",
+      "hora_inicio": "22:40",
+      "hora_fin": "23:30"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Jarl",
+      "artista": "High Vis",
+      "hora_inicio": "23:35",
+      "hora_fin": "00:25"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Fistro",
+      "artista": "La Paloma",
+      "hora_inicio": "00:30",
+      "hora_fin": "01:20"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Jarl",
+      "artista": "Rufus T. Firefly",
+      "hora_inicio": "01:25",
+      "hora_fin": "02:15"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Fistro",
+      "artista": "Mala Gestión",
+      "hora_inicio": "02:20",
+      "hora_fin": "03:10"
+    },
+    {
+      "dia": "2026-08-28",
+      "escenario": "Jarl",
+      "artista": "Maquina",
+      "hora_inicio": "03:10",
+      "hora_fin": "04:00"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Fistro",
+      "artista": "Amor Líquido",
+      "hora_inicio": "19:20",
+      "hora_fin": "20:00"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Jarl",
+      "artista": "Joseluis",
+      "hora_inicio": "20:00",
+      "hora_fin": "20:45"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Fistro",
+      "artista": "Sandré",
+      "hora_inicio": "20:50",
+      "hora_fin": "21:35"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Jarl",
+      "artista": "Karen Dió",
+      "hora_inicio": "21:35",
+      "hora_fin": "22:20"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Fistro",
+      "artista": "Wavves",
+      "hora_inicio": "22:25",
+      "hora_fin": "23:15"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Jarl",
+      "artista": "Nation of Language",
+      "hora_inicio": "23:15",
+      "hora_fin": "00:05"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Fistro",
+      "artista": "Carolina Durante",
+      "hora_inicio": "00:05",
+      "hora_fin": "00:55"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Jarl",
+      "artista": "Deafheaven",
+      "hora_inicio": "00:55",
+      "hora_fin": "01:45"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Fistro",
+      "artista": "Upchuck",
+      "hora_inicio": "01:50",
+      "hora_fin": "02:40"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Jarl",
+      "artista": "Las Petunias",
+      "hora_inicio": "02:40",
+      "hora_fin": "03:30"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Fistro",
+      "artista": "Chalk",
+      "hora_inicio": "03:30",
+      "hora_fin": "04:20"
+    },
+    {
+      "dia": "2026-08-29",
+      "escenario": "Jarl",
+      "artista": "Cervatana",
+      "hora_inicio": "04:20",
+      "hora_fin": "05:00"
+    }
+  ]
+}

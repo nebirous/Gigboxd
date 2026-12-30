@@ -1,0 +1,288 @@
+{
+  "festival": "SonicBlast Fest",
+  "consultado": "2026-12-29",
+  "nota_dia": "\"dia\" es la jornada del festival; las horas de madrugada (00:00-07:59) caen en el día natural siguiente.",
+  "edicion": "2026",
+  "ciudad": "Âncora",
+  "pais": "Portugal",
+  "recinto": "Praia da Duna dos Caldeirões",
+  "zona_horaria": "Europe/Lisbon",
+  "fuente_url": "https://sonicblastfestival.com/2026/07/24/timetable-2026/",
+  "fuente_oficial": true,
+  "transcripcion": "Desde imágenes oficiales; revisar.",
+  "actuaciones": [
+    {
+      "dia": "2026-08-05",
+      "escenario": "Stage 3",
+      "artista": "Wizard Master",
+      "hora_inicio": "22:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Stage 3",
+      "artista": "Spin The Skull",
+      "hora_inicio": "23:05",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Stage 3",
+      "artista": "Capela Mortuária",
+      "hora_inicio": "00:05",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Stage 3",
+      "artista": "Bongzilla",
+      "hora_inicio": "01:05",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Stage 3",
+      "artista": "Volksradiomoos (DJ)",
+      "hora_inicio": "02:20",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Stage 3",
+      "artista": "Free Ride",
+      "hora_inicio": "15:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 2",
+      "artista": "Clamm",
+      "hora_inicio": "15:50",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 1",
+      "artista": "Elephant Tree",
+      "hora_inicio": "16:50",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 2",
+      "artista": "Trash Talk",
+      "hora_inicio": "18:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 1",
+      "artista": "Midnight",
+      "hora_inicio": "18:55",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 2",
+      "artista": "Frankie and the Witch Fingers",
+      "hora_inicio": "20:05",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 1",
+      "artista": "Deafheaven",
+      "hora_inicio": "21:15",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 1",
+      "artista": "Chat Pile",
+      "hora_inicio": "22:55",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 2",
+      "artista": "Snapped Ankles",
+      "hora_inicio": "00:15",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 1",
+      "artista": "Bongzilla",
+      "hora_inicio": "01:10",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Main Stage 2",
+      "artista": "Mephistofeles",
+      "hora_inicio": "02:20",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Stage 3",
+      "artista": "Madmess",
+      "hora_inicio": "03:30",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 2",
+      "artista": "Jesus The Snake",
+      "hora_inicio": "15:20",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 2",
+      "artista": "Hög",
+      "hora_inicio": "16:20",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 1",
+      "artista": "Dead Meadow",
+      "hora_inicio": "17:15",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 2",
+      "artista": "Voivod",
+      "hora_inicio": "18:25",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 1",
+      "artista": "Conan",
+      "hora_inicio": "19:35",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 2",
+      "artista": "The Casualties",
+      "hora_inicio": "20:50",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 1",
+      "artista": "Kylesa",
+      "hora_inicio": "22:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 1",
+      "artista": "Turbonegro",
+      "hora_inicio": "23:25",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Main Stage 2",
+      "artista": "Deathchant",
+      "hora_inicio": "00:45",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Stage 3",
+      "artista": "Goya",
+      "hora_inicio": "02:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Stage 3",
+      "artista": "N8NOFACE",
+      "hora_inicio": "02:55",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 1",
+      "artista": "Levitation Room",
+      "hora_inicio": "15:30",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 2",
+      "artista": "Primitive Ring",
+      "hora_inicio": "16:25",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 1",
+      "artista": "Margarita Witch Cult",
+      "hora_inicio": "17:35",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 2",
+      "artista": "Necrot",
+      "hora_inicio": "18:45",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 1",
+      "artista": "1000mods",
+      "hora_inicio": "19:55",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 2",
+      "artista": "Teen Mortgage",
+      "hora_inicio": "21:05",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 1",
+      "artista": "Elder",
+      "hora_inicio": "22:15",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 1",
+      "artista": "High on Fire",
+      "hora_inicio": "23:50",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 2",
+      "artista": "Adult",
+      "hora_inicio": "01:20",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Main Stage 1",
+      "artista": "Early Moods",
+      "hora_inicio": "02:15",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Stage 3",
+      "artista": "Ungraven",
+      "hora_inicio": "03:25",
+      "hora_fin": null
+    }
+  ]
+}

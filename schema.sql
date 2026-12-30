@@ -36,7 +36,11 @@ CREATE TABLE public.venues (
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
   songkick_id TEXT UNIQUE,
-  ticketmaster_id TEXT UNIQUE
+  ticketmaster_id TEXT UNIQUE,
+  verified BOOLEAN NOT NULL DEFAULT FALSE, -- checked by the owner
+  province TEXT,
+  website TEXT,
+  source_url TEXT
 );
 
 CREATE UNIQUE INDEX venues_identity_unique
@@ -52,7 +56,9 @@ CREATE TABLE public.events (
   setlist_fm_id TEXT UNIQUE,   -- Primary for past events
   image_url TEXT,
   is_festival BOOLEAN DEFAULT FALSE,
-  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
+  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()),
+  end_date DATE, -- last day of a festival
+  CONSTRAINT events_end_after_start CHECK (end_date >= date)
 );
 
 -- Event Artists (Many-to-Many)

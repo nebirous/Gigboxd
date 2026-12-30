@@ -138,6 +138,9 @@ const es = {
     profile: "Perfil",
     diary: "Diario",
   },
+  venue: {
+    unverified: "sin verificar",
+  },
 };
 
 export type Dictionary = typeof es;
@@ -279,6 +282,9 @@ const en: Dictionary = {
     following: "Following",
     profile: "Profile",
     diary: "Diary",
+  },
+  venue: {
+    unverified: "unverified",
   },
 };
 

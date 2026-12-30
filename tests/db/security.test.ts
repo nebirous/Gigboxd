@@ -45,11 +45,12 @@ const count = async (db: PGlite, table: string) =>
 const MIGRATION = "migrations/20261226_data_security.sql";
 const MUSICBRAINZ = "migrations/20261226_musicbrainz.sql";
 const HALF_STARS = "migrations/20261230_half_star_ratings.sql";
+const VENUES = "migrations/20261230_venues_and_festivals.sql";
 
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -93,6 +94,14 @@ describe.each([
 
     expect(await count(db, "artists")).toBe(1);
     expect(await count(db, "venues")).toBe(1);
+  });
+
+  it("creates venues as unverified, and nobody can verify their own", async () => {
+    await as(db, BOB, () => logGig(db, { venue: "Brand new" }));
+    await as(db, BOB, () => db.query("UPDATE public.venues SET verified = true")).catch(() => {});
+
+    const { rows } = await db.query<{ verified: boolean }>("SELECT verified FROM public.venues WHERE name = 'Brand new'");
+    expect(rows).toEqual([{ verified: false }]);
   });
 
   it("accepts half a star", async () => {

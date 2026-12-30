@@ -85,12 +85,14 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             <p className="mt-3 flex items-center gap-2 text-zinc-300">
               <Calendar className="h-4 w-4 shrink-0 text-zinc-500" />
               {formatEventDate(event.date, locale)}
+              {event.end_date && event.end_date !== event.date && ` – ${formatEventDate(event.end_date, locale)}`}
               {isUpcoming && <span className="text-accent">· {t.event.upcoming}</span>}
               {event.is_festival && <span className="text-neon-green">· Festival</span>}
             </p>
             <p className="mt-1 flex items-center gap-2 text-zinc-300">
               <MapPin className="h-4 w-4 shrink-0 text-zinc-500" />
               {location || t.event.unknownVenue}
+              {venue?.verified === false && <span className="text-sm text-zinc-500">· {t.venue.unverified}</span>}
             </p>
             {artists.length > 0 && (
               <p className="mt-1 flex items-start gap-2 text-zinc-300">

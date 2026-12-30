@@ -10,7 +10,7 @@ export async function searchVenues(query: string) {
   // Search by name using ilike for case-insensitive partial match
   const { data, error } = await supabase
     .from("venues")
-    .select("id, name, city, country")
+    .select("*")
     .ilike("name", `%${query.trim()}%`)
     .limit(5);
 

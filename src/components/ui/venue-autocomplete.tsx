@@ -10,6 +10,7 @@ interface Venue {
   name: string;
   city: string;
   country: string;
+  verified?: boolean;
 }
 
 interface VenueAutocompleteProps {
@@ -93,7 +94,7 @@ export function VenueAutocomplete({ value, onChange, onSelect, placeholder, clas
                   <MapPin size={12} className="text-zinc-500 shrink-0" />
                   <span className="text-sm text-zinc-200 font-medium truncate">{venue.name}</span>
                 </div>
-                <span className="text-xs text-zinc-500 pl-5 truncate">{venue.city}, {venue.country}</span>
+                <span className="text-xs text-zinc-500 pl-5 truncate">{venue.city}, {venue.country}{venue.verified === false && ` · ${t.venue.unverified}`}</span>
               </li>
             ))
           )}

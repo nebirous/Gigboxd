@@ -1,0 +1,269 @@
+{
+  "festival": "The Juergas Rock Festival",
+  "consultado": "2026-12-29",
+  "nota_dia": "\"dia\" es la jornada del festival; las horas de madrugada (00:00-07:59) caen en el día natural siguiente.",
+  "edicion": "2026",
+  "ciudad": "Adra",
+  "pais": "España",
+  "zona_horaria": "Europe/Madrid",
+  "fuente_url": "https://thejuergasrockfestival.com/wp-content/uploads/2026/05/Sin-titulo-3-01.jpg",
+  "fuentes_adicionales": [
+    {
+      "url": "https://d-cerca.com/celtas-cortos-sanguijuelas-del-guadiana-y-canteca-de-macao-dan-la-bienvenida-al-the-juergas-rock/",
+      "uso": "Horas del miércoles 5: reproduce el gráfico oficial de horarios"
+    },
+    {
+      "url": "https://www.lavozdealmeria.com/provincia/adra/621832/juergas-festival-disfruta-noche-internacional.html",
+      "uso": "Momo 14:00 y escenarios del viernes 7"
+    }
+  ],
+  "fuente_oficial": "Cartel por días: sí. Horas: solo el miércoles, vía medio que reproduce el gráfico oficial.",
+  "transcripcion": "Desde imágenes; revisar. Jueves, viernes y sábado: el orden de la lista no es el orden de actuación.",
+  "actuaciones": [
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "Awakate",
+      "hora_inicio": "18:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "The Locos",
+      "hora_inicio": "19:25",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "Canteca de Macao",
+      "hora_inicio": "20:50",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "Celtas Cortos",
+      "hora_inicio": "22:30",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "Sanguijuelas del Guadiana",
+      "hora_inicio": "00:30",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "Eskorzo",
+      "hora_inicio": "02:10",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-05",
+      "escenario": "Principal",
+      "artista": "DJ Karpin",
+      "hora_inicio": "03:45",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "Pendulum Live",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "Boikot",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "Josetxu Piperrak & The Riber Rock Band",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "The Baboon Show",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "Loncha Velasco",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "Moscow Death Brigade",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": null,
+      "artista": "Gomad! & Monster",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Agustico",
+      "artista": "Sistema de Entretenimiento",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-06",
+      "escenario": "Agustico",
+      "artista": "Bihotza",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Agustico",
+      "artista": "Momo",
+      "hora_inicio": "14:00",
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Agustico",
+      "artista": "Periferia",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Non Servium",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Dubioza Kolektiv",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Sons of Aguirre & Scila",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Kaotiko",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Benito Kamelas",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Benny Page",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-07",
+      "escenario": "Principal",
+      "artista": "Linaje",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Evaristo",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "La Gossa Sorda",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Soziedad Alkoholika",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Narco",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Juantxo Skalari & La Rude Band",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Los Estanques y El Canijo de Jerez",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Vandal",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": null,
+      "artista": "Segismundo Toxicómano",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Agustico",
+      "artista": "La Gore",
+      "hora_inicio": null,
+      "hora_fin": null
+    },
+    {
+      "dia": "2026-08-08",
+      "escenario": "Agustico",
+      "artista": "De Acero",
+      "hora_inicio": null,
+      "hora_fin": null
+    }
+  ]
+}

@@ -37,7 +37,7 @@ function LogGigDialog({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState("");
   const [venueName, setVenueName] = useState("");
   const [venueCity, setVenueCity] = useState("");
-  const [venueCountry, setVenueCountry] = useState("Spain");
+  const [venueCountry, setVenueCountry] = useState("España");
   const [chosenStatus, setStatus] = useState<LogStatus>("Attended");
   const [rating, setRating] = useState(0);
 
