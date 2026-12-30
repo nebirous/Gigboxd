@@ -26,8 +26,3 @@ New project: run `schema.sql`. Existing project: run the files in `migrations/` 
 ## Checks
 
 Run `npm run lint`, `npm test` and `npm run build`. For end-to-end checks, see [manual testing](MANUAL_TESTING.md).
-
-## AI-assisted development
-
-> [!IMPORTANT]
-> **AI Documentation**: For AI coding tools, please refer to [AI_CONTEXT.md](./AI_CONTEXT.md) for a comprehensive overview of the tech stack, architecture, and coding patterns.
