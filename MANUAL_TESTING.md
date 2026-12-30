@@ -1,6 +1,6 @@
 # Manual QA with seed data
 
-This checklist verifies the current MVP without calling external event APIs. It uses the sample artists and events in `seed.sql`.
+This checklist verifies the main journeys. Concerts and venues come only from the project's own catalogue. It uses the sample artists and events in `seed.sql`.
 
 ## Setup
 
@@ -25,24 +25,44 @@ The seed includes these event IDs:
 - Create an account. If email confirmation is enabled, a confirmation message must appear instead of redirecting to a broken profile.
 - After signing in, visit `/diary`: it must redirect to `/profile/<username>/gigs`.
 
+### Language
+
+- Switch between Spanish and English from the navigation. Every page must follow, and dates must stay as `dd/mm/yyyy`.
+
 ### Search and event pages
 
-- Open `/discover` and search for `Radiohead`. The locally seeded artist/event should be returned even if external APIs are unavailable.
+- Open `/discover` and search for `Radiohead` under **Past**. The seeded concert must appear even though its title does not name the band.
+- Search in capitals and with or without accents (for example `RADIOHÉAD`). The results must be the same.
 - Search for a random string. Confirm the no-results state suggests a next action.
-- Open each seeded event URL above. Confirm that title, date, venue and the **Log this show** action are visible.
+- Open each seeded event URL above. Confirm that title, date, venue and **Add to my diary** are visible.
+- Open the artist page from the event. Its past concerts must include the seeded one.
 
 ### Logging and diary
 
-- On the Radiohead event page, choose **Log this show**, select **Attended**, a rating, and a short review; save.
-- Repeat with the Dua Lipa event using **Going** and no rating.
-- Open `/diary` and verify both entries can be filtered by status; the attended entry can also be found by review status and text search.
-- Return to `/profile`: the attended event appears under Latest Gigs and its rating is shown.
-- Open the log modal from the navigation and submit once with a required field empty; the inline validation message must be shown. Submit an already logged event and confirm the duplicate-entry message.
+- On the Radiohead event page, choose **Add to my diary**, then **I went**, a rating with a half star and a short note; save. You must return to the concert page with your entry visible.
+- Edit the entry, change the rating and save.
+- Use **LOG** in the navigation to add a concert with a future date by hand. Only **I’m going** must be accepted, without a rating.
+- Add another by hand with two artists and a past date. Each artist can be rated separately.
+- Submit once with a required field empty; the inline validation message must be shown. Add a concert already in your diary; the duplicate message must appear.
+- Open `/diary`: past concerts are ordered by concert date and grouped by year, and the future one appears under **Coming up**. Try the search, type, notes and year filters.
+- Delete an entry from its concert page. It must ask first, and also leave your favourites.
 
-### Best Gigs and empty states
+### Photos and posters
 
-- On the profile, add the attended Radiohead entry to a Best Gigs slot, refresh the page, then remove it.
-- With a new account that has no logs, verify the profile shows the empty concert/festival states and the diary shows its empty filtered-results state.
+- In an entry, add a photo (JPG or PNG), choose it as the poster, then pick a drawing, then go back to **Automatic**.
+- With a second account, open the same concert: neither the photos nor the chosen poster may be visible.
+
+### Profile, favourites and privacy
+
+- On the profile, add the attended concert to a favourites slot, refresh the page, then remove it.
+- In `/settings`, change picture, username, name, city and description. A username already taken must be rejected.
+- With a second account, open the first profile: attended concerts are visible, plans are not.
+- Turn on **Private diary** and repeat: concerts and favourites must be hidden.
+- With a new account that has no logs, verify the profile and diary show their empty states.
+
+### Phone
+
+- Repeat logging a concert on a real phone: on-screen keyboard, no zoom when typing on iPhone, and photos taken with the phone (HEIC included). This has not been checked yet.
 
 ## Cleanup
 

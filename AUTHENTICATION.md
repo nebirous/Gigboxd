@@ -7,13 +7,14 @@
 - `/forgot-password` and `/reset-password` use Supabase’s email recovery flow.
 - `/auth/callback` exchanges Supabase’s PKCE code for a session and returns the user to a local `next` path.
 - `/auth/confirm` verifies email confirmation and recovery `token_hash` values server-side. This avoids relying on a PKCE verifier cookie that may not exist when an email is opened in another browser.
+- Errors and notices travel in the URL as codes, never as text, and are translated on the page (`src/lib/auth-messages.ts`).
 - Protected routes preserve their intended local destination through login.
 
 ## Username policy
 
 Usernames are normalized to lowercase and must contain 3–24 lowercase letters, digits, or underscores. A case-insensitive database index is the final uniqueness guarantee.
 
-Accounts created before profile onboarding receive a valid, non-publicly-meaningful temporary username in the form `user_<18 UUID characters>`. Phase C will require users to choose a permanent nickname and will set `onboarding_completed_at`.
+Accounts created before profile onboarding receive a valid, non-publicly-meaningful temporary username in the form `user_<18 UUID characters>`. Their profile invites them to pick a permanent one in `/settings`; changing it breaks links to the old address. `onboarding_completed_at` exists but is not used yet.
 
 ## Email confirmation policy
 
@@ -37,6 +38,10 @@ Use the following link format in both **Confirm signup** and **Reset password** 
 ```
 
 For **Reset password**, change only `type=email` to `type=recovery` and the link text accordingly. Do not use `{{ .SiteURL }}` alone, because that bypasses verification; do not use a link-tracking service for these emails.
+
+## Known limits
+
+Supabase's leaked-password protection is off: it needs the Pro plan. Review it before inviting people.
 
 ## Avatar storage policy
 
