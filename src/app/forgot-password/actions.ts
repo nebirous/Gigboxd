@@ -2,13 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { getAuthCallbackUrl } from "@/lib/auth";
+import { authUrl } from "@/lib/auth-messages";
 import { createClient } from "@/utils/supabase/server";
 
 export async function requestPasswordReset(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
 
   if (!email) {
-    redirect(`/forgot-password?error=${encodeURIComponent("Email is required.")}`);
+    redirect(authUrl("/forgot-password", { error: "email" }));
   }
 
   const supabase = await createClient();
@@ -21,5 +22,5 @@ export async function requestPasswordReset(formData: FormData) {
   }
 
   // This response intentionally does not reveal whether the email exists.
-  redirect(`/forgot-password?message=${encodeURIComponent("If an account exists for that email, we sent password-reset instructions.")}`);
+  redirect(authUrl("/forgot-password", { message: "resetSent" }));
 }

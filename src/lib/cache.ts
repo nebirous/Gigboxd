@@ -108,6 +108,9 @@ export async function searchArtists(query: string) {
   return [...saved, ...local.filter((a) => !savedIds.has(a.id))].slice(0, 10);
 }
 
+// The line-up decides how a poster is drawn, so it must look the same everywhere.
+const EVENT_COLUMNS = "*, venues(*), event_artists(is_headliner, artists(id, name))";
+
 // ─── Event Cache (Future — Ticketmaster) ───────────────────────────
 
 export async function searchFutureEvents(query: string) {
@@ -116,7 +119,7 @@ export async function searchFutureEvents(query: string) {
   // Phase 1: Check local DB
   const { data: localEvents } = await supabase
     .from("events")
-    .select("*, venues(*)")
+    .select(EVENT_COLUMNS)
     .gte("date", new Date().toISOString().split("T")[0])
     .ilike("title", `%${query}%`)
     .order("date", { ascending: true })
@@ -160,7 +163,7 @@ export async function searchFutureEvents(query: string) {
         },
         { onConflict: "ticketmaster_id" }
       )
-      .select("*, venues(*)")
+      .select(EVENT_COLUMNS)
       .single();
 
     if (event) results.push(event);
@@ -177,7 +180,7 @@ export async function searchPastEvents(artistName: string) {
   // Phase 1: Check local DB for past events
   const { data: localEvents } = await supabase
     .from("events")
-    .select("*, venues(*)")
+    .select(EVENT_COLUMNS)
     .lt("date", new Date().toISOString().split("T")[0])
     .ilike("title", `%${artistName}%`)
     .order("date", { ascending: false })
@@ -220,7 +223,7 @@ export async function searchPastEvents(artistName: string) {
         },
         { onConflict: "setlist_fm_id" }
       )
-      .select("*, venues(*)")
+      .select(EVENT_COLUMNS)
       .single();
 
     if (event) results.push(event);

@@ -97,7 +97,6 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
   const handleFollowToggle = toggleFollow.bind(null, profile.id, isFollowing);
 
   const isDiaryActive = currentPath.endsWith("/gigs");
-  const isProfileActive = !isDiaryActive; // Simplified for now
 
   return (
     <>
@@ -108,7 +107,7 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={profile.avatar_url}
-                alt="Avatar"
+                alt=""
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -116,18 +115,18 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
             )}
           </div>
           <div className="flex flex-col pb-1">
-            <h2 className="text-3xl font-semibold text-white font-display">
+            <h1 className="text-3xl font-semibold text-white font-display">
               {profile.full_name || profile.username}
-            </h2>
-            <div className="flex items-center gap-2 mt-1">
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
               {!isOwnProfile ? (
                 <form action={handleFollowToggle}>
                   <button
                     type="submit"
-                    className={`text-[10px] uppercase font-bold border rounded px-2 py-0.5 transition-colors ${
+                    className={`text-sm font-semibold border rounded-lg px-3 py-1 transition-colors ${
                       isFollowing
                         ? "border-zinc-700 text-zinc-400 hover:text-white"
-                        : "border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20"
+                        : "border-accent text-accent hover:bg-accent/10"
                     }`}
                   >
                     {isFollowing ? t.profile.unfollow : t.profile.follow}
@@ -135,56 +134,47 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
                 </form>
               ) : (
                 <form action={logout}>
-                  <button className="text-[10px] uppercase font-bold text-zinc-400 hover:text-white border border-zinc-700 rounded px-2 py-0.5">
+                  <button className="text-sm font-semibold text-zinc-400 hover:text-white border border-zinc-700 rounded-lg px-3 py-1">
                     {t.profile.logout}
                   </button>
                 </form>
               )}
-              <span className="text-xs text-zinc-400">@{profile.username}</span>
+              <span className="text-sm text-zinc-400 wrap-anywhere">@{profile.username}</span>
             </div>
           </div>
         </div>
 
-        {/* Stats aligned to the right (Letterboxd style) */}
-        <div className="flex items-center gap-4 sm:gap-6 md:gap-8 pb-1 flex-wrap justify-center sm:justify-end">
-          <div className="text-center">
-            <span className="block text-2xl font-display text-white leading-none mb-1">{concertsCount}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.concerts}</span>
-          </div>
-          <div className="text-center">
-            <span className="block text-2xl font-display text-white leading-none mb-1">{bandsCount}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.bands}</span>
-          </div>
-          <div className="text-center">
-            <span className="block text-2xl font-display text-white leading-none mb-1">{festivalsCount}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.festivals}</span>
-          </div>
-          <div className="text-center hidden sm:block">
-            <span className="block text-2xl font-display text-white leading-none mb-1">{followersCount ?? 0}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.followers}</span>
-          </div>
-          <div className="text-center hidden sm:block">
-            <span className="block text-2xl font-display text-white leading-none mb-1">{followingCount ?? 0}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.following}</span>
-          </div>
-        </div>
+        <dl className="grid w-full max-w-sm grid-cols-5 pb-1 md:flex md:w-auto md:max-w-none md:gap-x-8">
+          {([
+            ["concerts", concertsCount],
+            ["bands", bandsCount],
+            ["festivals", festivalsCount],
+            ["followers", followersCount ?? 0],
+            ["following", followingCount ?? 0],
+          ] as const).map(([key, count]) => (
+            <div key={key} className="flex flex-col-reverse text-center">
+              <dt className="text-xs text-zinc-400 sm:text-sm">{t.profile[key]}</dt>
+              <dd className="font-display text-2xl leading-tight text-white">{count}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      {/* Profile Subnav */}
-      <div className="flex items-center justify-center md:justify-start gap-6 border-b border-zinc-800 pb-[10px] mb-8">
-        <Link
-          href={isOwnProfile ? "/profile" : `/profile/${profile.username}`}
-          className={`text-xs font-bold uppercase tracking-wider pb-2 block ${isProfileActive ? "text-white border-b-2 border-neon-cyan -mb-[12px]" : "text-zinc-500 hover:text-zinc-300"}`}
-        >
-          {t.profile.profile}
-        </Link>
-        <Link
-          href={`/profile/${profile.username}/gigs`}
-          className={`text-xs font-bold uppercase tracking-wider pb-2 block ${isDiaryActive ? "text-white border-b-2 border-neon-cyan -mb-[12px]" : "text-zinc-500 hover:text-zinc-300"}`}
-        >
-          {t.profile.diary}
-        </Link>
-      </div>
+      <nav aria-label={t.profile.sections} className="mb-8 flex justify-center gap-6 border-b border-zinc-800 md:justify-start">
+        {([
+          ["profile", isOwnProfile ? "/profile" : `/profile/${profile.username}`, !isDiaryActive],
+          ["diary", `/profile/${profile.username}/gigs`, isDiaryActive],
+        ] as const).map(([key, href, isActive]) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            className={`-mb-px border-b-2 pb-2.5 font-semibold ${isActive ? "border-accent text-white" : "border-transparent text-zinc-400 hover:text-white"}`}
+          >
+            {t.profile[key]}
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }

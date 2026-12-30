@@ -84,7 +84,7 @@ function LogGigDialog({ onClose }: { onClose: () => void }) {
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id="log-gig-title" className="font-outfit text-2xl font-bold text-white">{t.log.title}</h2>
+            <h2 id="log-gig-title" className="font-display text-2xl font-semibold text-white">{t.log.title}</h2>
             <p className="mt-1 text-sm text-zinc-400">{t.log.subtitle}</p>
           </div>
           <button onClick={onClose} aria-label={t.log.close} className="p-1 text-zinc-400 hover:text-white">

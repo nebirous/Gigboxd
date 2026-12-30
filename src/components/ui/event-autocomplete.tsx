@@ -108,7 +108,7 @@ export function EventAutocomplete({ value, onChange, onSelect, placeholder, clas
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm text-zinc-200 font-medium truncate">{eventMatch.title}</span>
-                  <div className="flex items-center gap-1 text-[10px] text-zinc-500 shrink-0">
+                  <div className="flex items-center gap-1 text-xs text-zinc-500 shrink-0">
                     <CalendarIcon size={10} />
                     {formatEventDate(eventMatch.date, locale)}
                   </div>

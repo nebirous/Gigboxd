@@ -1,3 +1,4 @@
+import { fold } from "@/lib/fold";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type When = "past" | "upcoming" | "all";
@@ -27,8 +28,6 @@ const CANDIDATES = 200;
 const RESULTS = 20;
 
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
-const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
-
 /**
  * Finds concerts in our own catalogue by title, artist, venue or city.
  * A concert titled after its tour is still found by the band's name.

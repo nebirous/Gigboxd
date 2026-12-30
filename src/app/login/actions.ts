@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { getAuthCallbackUrl, getSafeAuthDestination, validatePassword } from "@/lib/auth";
+import { getAuthCallbackUrl, getSafeAuthDestination, isLongEnough } from "@/lib/auth";
+import { authErrorCode, authUrl } from "@/lib/auth-messages";
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
@@ -17,7 +18,7 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword(data);
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent("Email or password is incorrect.")}&next=${encodeURIComponent(nextPath)}`);
+    redirect(authUrl("/login", { error: authErrorCode(error), next: nextPath }));
   }
 
   revalidatePath("/", "layout");
@@ -30,18 +31,17 @@ export async function signup(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
   const passwordConfirmation = String(formData.get("passwordConfirmation") || "");
-  const passwordError = validatePassword(password);
 
   if (!email) {
-    redirect(`/signup?error=${encodeURIComponent("Email is required.")}&next=${encodeURIComponent(nextPath)}`);
+    redirect(authUrl("/signup", { error: "email", next: nextPath }));
   }
 
-  if (passwordError) {
-    redirect(`/signup?error=${encodeURIComponent(passwordError)}&next=${encodeURIComponent(nextPath)}`);
+  if (!isLongEnough(password)) {
+    redirect(authUrl("/signup", { error: "shortPassword", next: nextPath }));
   }
 
   if (password !== passwordConfirmation) {
-    redirect(`/signup?error=${encodeURIComponent("Passwords do not match.")}&next=${encodeURIComponent(nextPath)}`);
+    redirect(authUrl("/signup", { error: "mismatch", next: nextPath }));
   }
 
   const data = {
@@ -57,12 +57,12 @@ export async function signup(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/signup?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(nextPath)}`);
+    redirect(authUrl("/signup", { error: authErrorCode(error), next: nextPath }));
   }
 
   revalidatePath("/", "layout");
   if (!signUpData.session) {
-    redirect(`/login?message=${encodeURIComponent("Check your email to confirm your account before signing in.")}&next=${encodeURIComponent(nextPath)}`);
+    redirect(authUrl("/login", { message: "checkEmail", next: nextPath }));
   }
 
   redirect(nextPath);

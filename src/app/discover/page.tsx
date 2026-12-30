@@ -59,7 +59,7 @@ export default function DiscoverPage() {
   return (
     <div className="min-h-screen p-4 pt-8 md:p-8 max-w-3xl mx-auto">
       <header className="mb-6">
-        <h1 className="text-3xl font-bold font-outfit text-white mb-2">{t.discover.title}</h1>
+        <h1 className="text-3xl font-display font-semibold text-white mb-2">{t.discover.title}</h1>
         <p className="text-zinc-400">{t.discover.subtitle}</p>
       </header>
 
@@ -162,7 +162,7 @@ export default function DiscoverPage() {
 
       {!isSearching && (
         <div className="py-12 text-center">
-          <h2 className="font-outfit text-xl text-zinc-300 mb-2">{t.discover.startTitle}</h2>
+          <h2 className="font-display text-xl text-zinc-300 mb-2">{t.discover.startTitle}</h2>
           <p className="text-sm text-zinc-500">{t.discover.startHint}</p>
         </div>
       )}

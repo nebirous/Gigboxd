@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSafeAuthDestination, validatePassword } from "./auth";
+import { getSafeAuthDestination, isLongEnough } from "./auth";
 import { validateBio, validateUsername } from "./profile-validation";
 
 describe("account validation", () => {
@@ -11,8 +11,8 @@ describe("account validation", () => {
 
   it("limits bio and password length", () => {
     expect(validateBio("x".repeat(161))).not.toBeNull();
-    expect(validatePassword("1234567")).not.toBeNull();
-    expect(validatePassword("12345678")).toBeNull();
+    expect(isLongEnough("1234567")).toBe(false);
+    expect(isLongEnough("12345678")).toBe(true);
   });
 
   it("only redirects to local paths", () => {

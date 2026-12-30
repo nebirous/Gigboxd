@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { authUrl } from "@/lib/auth-messages";
 import { toLocalPath } from "@/lib/safe-path";
 
 function getSafeDestination(value: string | null, request: NextRequest) {
@@ -39,9 +40,7 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(new URL(nextPath, request.url));
 
   if (!tokenHash || (type !== "email" && type !== "recovery")) {
-    return NextResponse.redirect(
-      new URL("/login?error=Your+email+link+is+missing+required+verification+data.", request.url)
-    );
+    return NextResponse.redirect(new URL(authUrl("/login", { error: "link" }), request.url));
   }
 
   const supabase = createServerClient(
@@ -70,10 +69,6 @@ export async function GET(request: NextRequest) {
     return response;
   }
 
-  const errorUrl = new URL(type === "recovery" ? "/forgot-password" : "/login", request.url);
-  errorUrl.searchParams.set(
-    "error",
-    "This email link is invalid, expired, or has already been used. Request a new one."
-  );
-  return NextResponse.redirect(errorUrl);
+  const errorPath = type === "recovery" ? "/forgot-password" : "/login";
+  return NextResponse.redirect(new URL(authUrl(errorPath, { error: "link" }), request.url));
 }

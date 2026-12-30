@@ -41,3 +41,6 @@ export interface DiaryLog {
   created_at: string;
   events: EventSummary | null;
 }
+
+/** An entry for a night already lived, with what a poster shelf needs. */
+export type AttendedLog = Pick<DiaryLog, "id" | "event_id" | "rating" | "events">;

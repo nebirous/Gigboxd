@@ -1,5 +1,6 @@
 "use client";
 
+import { fold } from "@/lib/fold";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
@@ -11,8 +12,6 @@ interface Props {
   saved?: { artist_id: string; rating: number }[];
   active: boolean;
 }
-
-const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
 export function ArtistRatings({ artists, saved = [], active }: Props) {
   const { t } = useI18n();

@@ -1,52 +1,34 @@
 import Link from "next/link";
 import { signup } from "@/app/login/actions";
+import { AuthCard, AuthField, authLink } from "@/components/auth/auth-card";
+import { AuthSubmit } from "@/components/auth/submit";
+import { authUrl } from "@/lib/auth-messages";
+import { getI18n } from "@/lib/i18n/server";
+import { toLocalPath } from "@/lib/safe-path";
 
 interface SignupPageProps {
-  searchParams: Promise<{
-    error?: string;
-    next?: string;
-  }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }
 
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const { error, next } = await searchParams;
-  const nextPath = next?.startsWith("/") && !next.startsWith("//") ? next : "/profile";
+  const { t } = await getI18n();
+  const nextPath = toLocalPath(next);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-2xl backdrop-blur-md">
-        <h1 className="mb-2 text-2xl font-bold text-white font-outfit">Create your account</h1>
-        <p className="mb-6 text-sm text-zinc-400">Your public profile details will be set up in the next step.</p>
-
-        {error && (
-          <p role="alert" className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-            {error}
-          </p>
-        )}
-
-        <form action={signup} className="flex flex-col gap-4">
-          <input type="hidden" name="next" value={nextPath} />
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-300" htmlFor="email">
-            Email
-            <input id="email" name="email" type="email" autoComplete="email" required className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400" placeholder="you@example.com" />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-300" htmlFor="password">
-            Password
-            <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400" />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-300" htmlFor="passwordConfirmation">
-            Confirm password
-            <input id="passwordConfirmation" name="passwordConfirmation" type="password" autoComplete="new-password" minLength={8} required className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400" />
-          </label>
-          <button type="submit" className="mt-2 w-full rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200">
-            Create account
-          </button>
-        </form>
-        <p className="mt-6 text-center text-sm text-zinc-400">
-          Already have an account?{" "}
-          <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-neon-cyan hover:text-white">Log in</Link>
-        </p>
-      </div>
-    </div>
+    <AuthCard
+      title={t.auth.signupTitle}
+      subtitle={t.auth.signupSubtitle}
+      error={error}
+      footer={<>{t.auth.haveAccount} <Link href={authUrl("/login", { next: nextPath })} className={authLink}>{t.auth.login}</Link></>}
+    >
+      <form action={signup} className="space-y-4">
+        <input type="hidden" name="next" value={nextPath} />
+        <AuthField name="email" type="email" label={t.auth.email} autoComplete="email" placeholder={t.auth.emailPlaceholder} />
+        <AuthField name="password" type="password" label={t.auth.password} hint={t.auth.passwordHint} autoComplete="new-password" minLength={8} />
+        <AuthField name="passwordConfirmation" type="password" label={t.auth.confirmPassword} autoComplete="new-password" minLength={8} />
+        <AuthSubmit>{t.auth.signup}</AuthSubmit>
+      </form>
+    </AuthCard>
   );
 }

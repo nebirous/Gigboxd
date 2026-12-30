@@ -1,3 +1,4 @@
+import { fold } from "@/lib/fold";
 import type { PosterChoice } from "./entry-media";
 
 /** Turns a person's entries into the timeline and the figures shown with it. */
@@ -33,8 +34,6 @@ export interface Count {
   name: string;
   count: number;
 }
-
-const fold = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
 export const artistNames = (night: Night) =>
   [...night.events.event_artists]
