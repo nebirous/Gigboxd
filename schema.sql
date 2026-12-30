@@ -83,7 +83,6 @@ CREATE TABLE public.logs (
   event_id UUID REFERENCES public.events(id) ON DELETE CASCADE,
   status TEXT CHECK (status IN ('Attended', 'Going')) NOT NULL,
   rating DECIMAL(2,1) CHECK (rating >= 0.5 AND rating <= 5.0),
-  review_text TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
   UNIQUE(user_id, event_id),
@@ -214,6 +213,23 @@ CREATE TRIGGER on_log_updated
   BEFORE UPDATE ON public.logs
   FOR EACH ROW EXECUTE PROCEDURE public.set_profile_updated_at();
 
+-- What someone wrote about a night. It lives apart from public.logs because entries of a
+-- public profile can be read by anyone, and notes cannot.
+CREATE TABLE public.log_notes (
+  user_id uuid NOT NULL,
+  event_id uuid NOT NULL,
+  body text NOT NULL CHECK (btrim(body) <> ''),
+  PRIMARY KEY (user_id, event_id),
+  FOREIGN KEY (user_id, event_id) REFERENCES public.logs(user_id, event_id) ON DELETE CASCADE
+);
+
+ALTER TABLE public.log_notes ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.log_notes FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.log_notes TO authenticated;
+CREATE POLICY "Manage own notes" ON public.log_notes FOR ALL TO authenticated
+  USING (user_id = (SELECT auth.uid()))
+  WITH CHECK (user_id = (SELECT auth.uid()));
+
 -- Log a gig (venue, event, log, bands) in a single transaction.
 CREATE FUNCTION public.log_gig(
   p_title text, p_date date, p_image_url text,
@@ -257,8 +273,11 @@ BEGIN
     RETURNING id INTO v_event;
   END IF;
 
-  INSERT INTO public.logs (user_id, event_id, status, rating, review_text)
-  VALUES (v_user, v_event, p_status, p_rating, nullif(p_review, ''));
+  INSERT INTO public.logs (user_id, event_id, status, rating)
+  VALUES (v_user, v_event, p_status, p_rating);
+  IF btrim(p_review) <> '' THEN
+    INSERT INTO public.log_notes (user_id, event_id, body) VALUES (v_user, v_event, p_review);
+  END IF;
 
   FOR v_band IN SELECT * FROM jsonb_array_elements(coalesce(p_bands, '[]')) LOOP
     v_name := btrim(v_band ->> 'name');
@@ -334,10 +353,16 @@ CREATE FUNCTION public.save_log_entry(
 ) RETURNS void
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
 BEGIN
-  INSERT INTO public.logs (user_id, event_id, status, rating, review_text)
-  VALUES (auth.uid(), p_event_id, p_status, p_rating, p_review)
-  ON CONFLICT (user_id, event_id) DO UPDATE SET
-    status = excluded.status, rating = excluded.rating, review_text = excluded.review_text;
+  INSERT INTO public.logs (user_id, event_id, status, rating)
+  VALUES (auth.uid(), p_event_id, p_status, p_rating)
+  ON CONFLICT (user_id, event_id) DO UPDATE SET status = excluded.status, rating = excluded.rating;
+
+  IF btrim(p_review) <> '' THEN
+    INSERT INTO public.log_notes (user_id, event_id, body) VALUES (auth.uid(), p_event_id, p_review)
+    ON CONFLICT (user_id, event_id) DO UPDATE SET body = excluded.body;
+  ELSE
+    DELETE FROM public.log_notes WHERE user_id = auth.uid() AND event_id = p_event_id;
+  END IF;
 
   IF p_artist_ratings IS NOT NULL THEN
     DELETE FROM public.log_artist_ratings WHERE user_id = auth.uid() AND event_id = p_event_id;

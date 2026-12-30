@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { EntryFields } from "@/components/log/entry-fields";
 import { formatEventDate } from "@/lib/format";
 import { statusesFor, type LogError, type LogStatus, type RatingArtist } from "@/lib/log-entry";
+import type { EntryNotes } from "@/lib/types";
 import { createLogEntry } from "./actions";
 
 export interface SavedLog {
   status: LogStatus;
   rating: number | null;
-  review_text: string | null;
+  log_notes: EntryNotes;
   log_artist_ratings: { artist_id: string; rating: number }[];
 }
 
@@ -94,7 +95,7 @@ function Fields({ event, statuses, savedLog }: { event: LoggedEvent; statuses: L
       onStatusChange={setStatus}
       rating={rating}
       onRatingChange={setRating}
-      defaultReview={savedLog?.review_text ?? ""}
+      defaultReview={savedLog?.log_notes?.body ?? ""}
     />
   );
 }

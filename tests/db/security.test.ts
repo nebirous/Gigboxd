@@ -56,10 +56,12 @@ const PRIVATE_PLANS = "migrations/20261230200000_private_plans.sql";
 
 const SEARCH = "migrations/20261230210000_search_and_hardening.sql";
 
+const PRIVATE_NOTES = "migrations/20261230220000_private_notes.sql";
+
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS, PRIVATE_PLANS, SEARCH]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS, PRIVATE_PLANS, SEARCH, PRIVATE_NOTES]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -128,7 +130,7 @@ describe.each([
   });
 
   it("tracks when a log was edited", async () => {
-    await db.query(`UPDATE public.logs SET review_text = 'edited' WHERE user_id = '${ALICE}'`);
+    await db.query(`UPDATE public.logs SET rating = 3 WHERE user_id = '${ALICE}'`);
 
     const { rows } = await db.query(`SELECT updated_at > created_at AS touched FROM public.logs WHERE user_id = '${ALICE}'`);
     expect(rows[0]).toEqual({ touched: true });
@@ -292,6 +294,30 @@ describe.each([
     expect((await db.query("SELECT 1 FROM public.log_photos WHERE event_id = $1", [event])).rows).toEqual([]);
   });
 
+  it("keeps notes private even in a public profile, and lets their owner change or clear them", async () => {
+    const event = (await as(db, BOB, () => logGig(db, { title: "Notes", review: "Secret" }))).rows[0].log_gig;
+    const notes = () => db.query<{ body: string }>("SELECT body FROM public.log_notes WHERE event_id = $1", [event]).then((r) => r.rows);
+    const save = (text: string | null) => as(db, BOB, () => db.query("SELECT public.save_log_entry($1,'Attended',4,$2)", [event, text]));
+
+    expect(await as(db, BOB, notes)).toEqual([{ body: "Secret" }]);
+    expect((await as(db, ALICE, () => db.query("SELECT 1 FROM public.logs WHERE event_id = $1", [event]))).rows).toHaveLength(1);
+    expect(await as(db, ALICE, notes)).toEqual([]);
+    await expect(as(db, null, notes)).rejects.toThrow("permission denied");
+    await as(db, ALICE, () => db.query("UPDATE public.log_notes SET body = 'x'"));
+    await as(db, ALICE, () => db.query("DELETE FROM public.log_notes"));
+    await expect(as(db, ALICE, () => db.query("INSERT INTO public.log_notes VALUES ($1,$2,'x')", [BOB, event])))
+      .rejects.toThrow("row-level security");
+    expect(await notes()).toEqual([{ body: "Secret" }]);
+
+    await save("Edited");
+    expect(await notes()).toEqual([{ body: "Edited" }]);
+    await save(null);
+    expect(await notes()).toEqual([]);
+    await save("Again");
+    await as(db, BOB, () => db.query("DELETE FROM public.logs WHERE event_id = $1", [event]));
+    expect(await notes()).toEqual([]);
+  });
+
   it("folds names exactly as the site does", async () => {
     for (const name of ["Málaga", "  MOTÖRHEAD ", "Ñu", "Sala Paral·lel", "Sinéad O´Connor", "ラーメン がく", "100%_a\\b"]) {
       const { rows } = await db.query("SELECT public.fold_text($1) AS folded, public.fold_text($1) LIKE $2 AS found", [name, containsFolded(name)]);
@@ -334,6 +360,20 @@ describe("upgrading existing data", () => {
       "SELECT e.venue_id, l.rating, l.updated_at = l.created_at AS untouched FROM public.events e JOIN public.logs l ON l.event_id = e.id",
     );
     expect(rows[0]).toEqual({ venue_id: "11111111-1111-1111-1111-111111111111", rating: null, untouched: true });
+  });
+});
+
+describe("private notes migration", () => {
+  it("moves what was already written and leaves nothing readable behind", async () => {
+    const db = await createDb("tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS, PRIVATE_PLANS, SEARCH);
+    await db.exec(`INSERT INTO auth.users (id) VALUES ('${ALICE}');`);
+    await as(db, ALICE, () => logGig(db, { title: "Written", review: "Line one\nLine two" }));
+    await as(db, ALICE, () => logGig(db, { title: "Empty", review: "" }));
+    await db.exec(read(PRIVATE_NOTES));
+
+    expect((await db.query("SELECT body FROM public.log_notes")).rows).toEqual([{ body: "Line one\nLine two" }]);
+    expect(await count(db, "logs")).toBe(2);
+    await expect(db.query("SELECT review_text FROM public.logs")).rejects.toThrow("does not exist");
   });
 });
 

@@ -21,7 +21,7 @@ export default async function LogNewPage({ searchParams }: LogNewPageProps) {
 
     const [saved, found] = await Promise.all([
       supabase.from("logs")
-        .select("status, rating, review_text, log_artist_ratings ( artist_id, rating )")
+        .select("status, rating, log_notes ( body ), log_artist_ratings ( artist_id, rating )")
         .eq("user_id", auth.claims.sub).eq("event_id", eventId).maybeSingle(),
       supabase.from("events")
         .select("id, title, date, end_date, venues ( name, city ), event_artists ( is_headliner, artists ( id, name ) )")
@@ -32,7 +32,7 @@ export default async function LogNewPage({ searchParams }: LogNewPageProps) {
     if (saved.error || found.error) {
       throw new Error("Could not load your saved log for this event.");
     }
-    savedLog = saved.data;
+    savedLog = saved.data as unknown as SavedLog | null;
     event = found.data as LoggedEvent | null;
   }
 

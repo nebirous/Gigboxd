@@ -1,5 +1,8 @@
 import type { PosterChoice } from "./entry-media";
 
+/** Missing when nothing was written, or when the entry belongs to someone else. */
+export type EntryNotes = { body: string } | null;
+
 export interface VenueSummary {
   id?: string;
   name: string;
@@ -37,7 +40,6 @@ export interface DiaryLog {
   event_id: string;
   status: "Attended" | "Going";
   rating: number | null;
-  review_text: string | null;
   created_at: string;
   events: EventSummary | null;
 }

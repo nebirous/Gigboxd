@@ -9,7 +9,7 @@ import { useI18n } from "@/components/i18n-provider";
 const fieldClass =
   "rounded-lg border border-zinc-800 bg-zinc-950 py-2 text-sm text-white focus:border-neon-cyan focus:outline-none focus:ring-1 focus:ring-neon-cyan";
 
-export function DiaryFilters() {
+export function DiaryFilters({ showNotes }: { showNotes: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -58,7 +58,8 @@ export function DiaryFilters() {
         <option value="gig">{t.diary.concerts}</option>
         <option value="festival">{t.diary.festivals}</option>
       </select>
-      <select
+      {/* Notes are private, so there is nothing to filter in someone else's diary. */}
+      {showNotes && <select
         value={searchParams.get("reviewed") ?? ""}
         onChange={(e) => updateUrl("reviewed", e.target.value)}
         aria-label={t.diary.notes}
@@ -67,7 +68,7 @@ export function DiaryFilters() {
         <option value="">{t.diary.anyNotes}</option>
         <option value="true">{t.diary.withNotes}</option>
         <option value="false">{t.diary.withoutNotes}</option>
-      </select>
+      </select>}
     </div>
   );
 }

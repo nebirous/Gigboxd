@@ -56,7 +56,7 @@ The seed includes these event IDs:
 
 - On the profile, add the attended concert to a favourites slot, refresh the page, then remove it.
 - In `/settings`, change picture, username, name, city and description. A username already taken must be rejected.
-- With a second account, open the first profile: attended concerts are visible, plans are not.
+- With a second account, open the first profile: attended concerts are visible, plans and notes are not.
 - Turn on **Private diary** and repeat: concerts and favourites must be hidden.
 - With a new account that has no logs, verify the profile and diary show their empty states.
 
