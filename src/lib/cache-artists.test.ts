@@ -6,7 +6,7 @@ const typed = { id: "1", name: "liborno", mbid: null };
 vi.mock("server-only", () => ({}));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => {
-    const query = { select: () => query, ilike: () => query, limit: async () => ({ data: [typed] }) };
+    const query = { select: () => query, like: () => query, limit: async () => ({ data: [typed] }) };
     return { from: () => query };
   },
 }));

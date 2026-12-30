@@ -3,7 +3,6 @@ import { formatEventDate, today } from "@/lib/format";
 import type { EventSummary } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { searchFutureEvents, searchPastEvents } from "@/lib/cache";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Poster } from "@/components/ui/poster";
@@ -31,9 +30,6 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
   if (!artist) {
     notFound();
   }
-
-  // Brings in what the providers know. If they fail, our own catalogue still answers.
-  await Promise.allSettled([searchFutureEvents(artist.name), searchPastEvents(artist.name)]);
 
   const concerts = await artistConcerts(supabase, artist, today()).catch((error) => {
     console.error("Could not load the artist's concerts:", error);

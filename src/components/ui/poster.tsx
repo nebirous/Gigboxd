@@ -2,7 +2,7 @@ import { fitHeading, posterText, type PosterEvent } from "@/lib/poster";
 import { PIXEL_VIEW_BOX } from "@/lib/poster-pixel";
 import { PosterImage } from "./poster-image";
 
-/* Cartel 2:3. Las imágenes de Ticketmaster son apaisadas: se muestran enteras
+/* Cartel 2:3. Las imágenes apaisadas se muestran enteras
    sobre su propio desenfoque en vez de recortarlas. Sin imagen, o si deja de
    cargar, queda el cartel tipográfico. Las medidas van en cqw (ancho del cartel)
    para que sea el mismo cartel a cualquier tamaño. */

@@ -50,4 +50,4 @@ Run `unseed.sql` to delete sample artists, venues, and events. Delete the test u
 
 ## Known test boundary
 
-The checklist intentionally does not require MusicBrainz, Ticketmaster, or Setlist.fm. It validates the local database fallback. External search should be tested separately with valid API credentials and network access.
+The checklist intentionally does not require MusicBrainz. It validates the local database fallback. MusicBrainz search should be tested separately with network access.

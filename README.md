@@ -15,8 +15,8 @@ Install dependencies with `npm ci`. Configure a dedicated Supabase project as de
 ## Environment
 
 `.env.local` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-Saving artists from MusicBrainz (no API key; free for non-commercial use only) and
-caching Ticketmaster and Setlist.fm results also needs `SUPABASE_SECRET_KEY`
+Saving artists from MusicBrainz (no API key; free for non-commercial use only) also
+needs `SUPABASE_SECRET_KEY`
 (server only, never prefix it with `NEXT_PUBLIC_`).
 
 ## Database

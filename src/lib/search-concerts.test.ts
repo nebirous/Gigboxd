@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
+import { fold } from "./fold";
 import { searchConcerts } from "./search-concerts";
 
 type Row = Record<string, unknown>;
@@ -24,9 +25,10 @@ const fake = {
       select: () => builder,
       order: () => builder,
       limit: () => builder,
-      ilike(column: string, pattern: string) {
-        const needle = pattern.slice(1, -1).toLowerCase();
-        rows = rows.filter((row) => String(row[column]).toLowerCase().includes(needle));
+      // The search_* columns hold the folded text.
+      like(column: string, pattern: string) {
+        const needle = pattern.slice(1, -1);
+        rows = rows.filter((row) => fold(String(row[column.replace("search_", "")])).includes(needle));
         return builder;
       },
       in(column: string, values: unknown[]) {
@@ -68,7 +70,13 @@ describe("searchConcerts", () => {
     expect(await search({ query: "radiohead", city: "Sevilla" })).toEqual([]);
   });
 
+  it("ignores accents and capitals in what was typed and in what is stored", async () => {
+    expect(await search({ query: "MALAGA" })).toEqual(["next", "old"]);
+    expect(await search({ query: "rádiohead" })).toEqual(["next", "old"]);
+  });
+
   it("waits for two characters", async () => {
     expect(await search({ query: "r" })).toEqual([]);
+    expect(await search({ query: "´´" })).toEqual([]);
   });
 });

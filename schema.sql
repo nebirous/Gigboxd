@@ -16,6 +16,12 @@ CREATE TABLE public.profiles (
 
 CREATE UNIQUE INDEX profiles_username_lower_unique ON public.profiles (lower(username));
 
+-- Same rule as fold() in src/lib/fold.ts: no accents, no capitals.
+CREATE FUNCTION public.fold_text(value text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = '' AS $$
+  SELECT btrim(lower(regexp_replace(normalize(value, NFD), '[\u0300-\u036f·´`]', '', 'g')))
+$$;
+
 -- Artists
 CREATE TABLE public.artists (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
@@ -24,7 +30,8 @@ CREATE TABLE public.artists (
   disambiguation TEXT,
   image_url TEXT,
   genres TEXT[],
-  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
+  last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()),
+  search_name TEXT GENERATED ALWAYS AS (public.fold_text(name)) STORED
 );
 
 -- Venues
@@ -36,11 +43,12 @@ CREATE TABLE public.venues (
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
   songkick_id TEXT UNIQUE,
-  ticketmaster_id TEXT UNIQUE,
   verified BOOLEAN NOT NULL DEFAULT FALSE, -- checked by the owner
   province TEXT,
   website TEXT,
-  source_url TEXT
+  source_url TEXT,
+  search_name TEXT GENERATED ALWAYS AS (public.fold_text(name)) STORED,
+  search_city TEXT GENERATED ALWAYS AS (public.fold_text(city)) STORED
 );
 
 CREATE UNIQUE INDEX venues_identity_unique
@@ -52,12 +60,11 @@ CREATE TABLE public.events (
   title TEXT NOT NULL,
   date DATE NOT NULL,
   venue_id UUID REFERENCES public.venues(id),
-  ticketmaster_id TEXT UNIQUE, -- Primary for future events
-  setlist_fm_id TEXT UNIQUE,   -- Primary for past events
   image_url TEXT,
   is_festival BOOLEAN DEFAULT FALSE,
   last_updated TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()),
   end_date DATE, -- last day of a festival
+  search_title TEXT GENERATED ALWAYS AS (public.fold_text(title)) STORED,
   CONSTRAINT events_end_after_start CHECK (end_date >= date)
 );
 
@@ -102,6 +109,13 @@ CREATE TABLE public.best_gigs (
   UNIQUE(user_id, event_id)
 );
 
+-- Lookups from the other side of each relation. log_posters needs none: its key already covers them.
+CREATE INDEX event_artists_artist_id_idx ON public.event_artists (artist_id);
+CREATE INDEX events_venue_id_idx ON public.events (venue_id);
+CREATE INDEX logs_event_id_idx ON public.logs (event_id);
+CREATE INDEX best_gigs_event_id_idx ON public.best_gigs (event_id);
+CREATE INDEX follows_following_id_idx ON public.follows (following_id);
+
 -- RLS: Row-Level Security Policies
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.artists ENABLE ROW LEVEL SECURITY;
@@ -114,7 +128,7 @@ ALTER TABLE public.best_gigs ENABLE ROW LEVEL SECURITY;
 
 -- Profiles: Anyone can read, only users can update their own
 CREATE POLICY "Public profiles are viewable by everyone." ON public.profiles FOR SELECT USING (true);
-CREATE POLICY "Users can insert their own profile." ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Users can insert their own profile." ON public.profiles FOR INSERT WITH CHECK ((SELECT auth.uid()) = id);
 CREATE POLICY "Users can update own profile." ON public.profiles FOR UPDATE TO authenticated
   USING ((SELECT auth.uid()) = id)
   WITH CHECK ((SELECT auth.uid()) = id);
@@ -132,22 +146,22 @@ CREATE POLICY "Owners see all their logs, others only nights attended by public 
   USING (user_id = (SELECT auth.uid())
     OR (status = 'Attended'
       AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = logs.user_id AND p.is_public)));
-CREATE POLICY "Users can insert own logs." ON public.logs FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update own logs." ON public.logs FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete own logs." ON public.logs FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own logs." ON public.logs FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can update own logs." ON public.logs FOR UPDATE USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can delete own logs." ON public.logs FOR DELETE USING ((SELECT auth.uid()) = user_id);
 
 -- Follows: Public read, User write
 CREATE POLICY "Public read access for follows." ON public.follows FOR SELECT USING (true);
-CREATE POLICY "Users can follow others." ON public.follows FOR INSERT WITH CHECK (auth.uid() = follower_id);
-CREATE POLICY "Users can unfollow." ON public.follows FOR DELETE USING (auth.uid() = follower_id);
+CREATE POLICY "Users can follow others." ON public.follows FOR INSERT WITH CHECK ((SELECT auth.uid()) = follower_id);
+CREATE POLICY "Users can unfollow." ON public.follows FOR DELETE USING ((SELECT auth.uid()) = follower_id);
 
 -- Best Gigs: Public read, owners can manage their pinned events
 CREATE POLICY "Best gigs are visible to their owner or for public profiles." ON public.best_gigs FOR SELECT
   USING (user_id = (SELECT auth.uid())
     OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = best_gigs.user_id AND p.is_public));
-CREATE POLICY "Users can insert own best_gigs." ON public.best_gigs FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update own best_gigs." ON public.best_gigs FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete own best_gigs." ON public.best_gigs FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own best_gigs." ON public.best_gigs FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can update own best_gigs." ON public.best_gigs FOR UPDATE USING ((SELECT auth.uid()) = user_id);
+CREATE POLICY "Users can delete own best_gigs." ON public.best_gigs FOR DELETE USING ((SELECT auth.uid()) = user_id);
 
 -- Profile images are public; users may only manage files in their own folder.
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -177,15 +191,16 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
-REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC;
-
 CREATE OR REPLACE FUNCTION public.set_profile_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = TIMEZONE('utc'::text, NOW());
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
+
+-- Trigger functions are not callable through the API.
+REVOKE EXECUTE ON FUNCTION public.handle_new_user(), public.set_profile_updated_at() FROM PUBLIC, anon, authenticated;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users

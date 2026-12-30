@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { uuid_ossp } from "@electric-sql/pglite/contrib/uuid_ossp";
 import { beforeAll, describe, expect, it } from "vitest";
+import { containsFolded, fold } from "../../src/lib/fold";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -53,10 +54,12 @@ const PHOTOS = "migrations/20261230120000_log_photos_and_posters.sql";
 
 const PRIVATE_PLANS = "migrations/20261230200000_private_plans.sql";
 
+const SEARCH = "migrations/20261230210000_search_and_hardening.sql";
+
 // Both ways of arriving at the schema must behave the same.
 describe.each([
   ["fresh install", ["schema.sql"]],
-  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS, PRIVATE_PLANS]],
+  ["upgraded project", ["tests/fixtures/schema-baseline.sql", MIGRATION, MUSICBRAINZ, HALF_STARS, VENUES, ARTIST_RATINGS, PHOTOS, PRIVATE_PLANS, SEARCH]],
 ])("database rules (%s)", (_label, files) => {
   let db: PGlite;
 
@@ -287,6 +290,27 @@ describe.each([
     await as(db, BOB, () => db.query("DELETE FROM public.logs WHERE event_id = $1", [event]));
     expect(await posters()).toEqual([]);
     expect((await db.query("SELECT 1 FROM public.log_photos WHERE event_id = $1", [event])).rows).toEqual([]);
+  });
+
+  it("folds names exactly as the site does", async () => {
+    for (const name of ["Málaga", "  MOTÖRHEAD ", "Ñu", "Sala Paral·lel", "Sinéad O´Connor", "ラーメン がく", "100%_a\\b"]) {
+      const { rows } = await db.query("SELECT public.fold_text($1) AS folded, public.fold_text($1) LIKE $2 AS found", [name, containsFolded(name)]);
+      expect(rows[0]).toEqual({ folded: fold(name), found: true });
+    }
+  });
+
+  it("lets visitors search the catalogue without accents", async () => {
+    await db.exec("INSERT INTO public.venues (name, city, country) VALUES ('Sala Trinchera', 'Málaga', 'España')");
+    const { rows } = await as(db, null, () => db.query("SELECT name FROM public.venues WHERE search_city LIKE '%malaga%'"));
+    expect(rows).toEqual([{ name: "Sala Trinchera" }]);
+  });
+
+  it("keeps trigger functions out of the public API, with a fixed search_path", async () => {
+    const { rows } = await db.query(`SELECT proname, proconfig IS NOT NULL AS fixed,
+        has_function_privilege('anon', oid, 'EXECUTE') OR has_function_privilege('authenticated', oid, 'EXECUTE') AS callable
+      FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND prorettype = 'trigger'::regtype ORDER BY proname`);
+    expect(rows).toEqual(["clear_plan_artist_ratings", "handle_new_user", "limit_log_photos", "set_profile_updated_at"]
+      .map((proname) => ({ proname, fixed: true, callable: false })));
   });
 });
 

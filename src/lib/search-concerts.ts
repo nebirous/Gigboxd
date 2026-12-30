@@ -1,4 +1,4 @@
-import { fold } from "@/lib/fold";
+import { containsFolded, fold } from "@/lib/fold";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type When = "past" | "upcoming" | "all";
@@ -27,28 +27,26 @@ const COLUMNS =
 const CANDIDATES = 200;
 const RESULTS = 20;
 
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 /**
  * Finds concerts in our own catalogue by title, artist, venue or city.
  * A concert titled after its tour is still found by the band's name.
  */
 export async function searchConcerts(supabase: SupabaseClient, filters: ConcertFilters): Promise<Concert[]> {
-  const term = filters.query.trim();
-  if (term.length < 2) return [];
+  if (fold(filters.query).length < 2) return [];
 
   const { when = "all", city = "", year = "", today = new Date().toISOString().slice(0, 10) } = filters;
-  const like = `%${escapeLike(term)}%`;
+  const like = containsFolded(filters.query);
 
   const ids = async (table: string, column: string) => {
-    const { data, error } = await supabase.from(table).select("id").ilike(column, like).limit(50);
+    const { data, error } = await supabase.from(table).select("id").like(column, like).limit(50);
     if (error) throw error;
     return (data ?? []).map((row) => row.id as string);
   };
 
   const [artistIds, venuesByName, venuesByCity] = await Promise.all([
-    ids("artists", "name"),
-    ids("venues", "name"),
-    ids("venues", "city"),
+    ids("artists", "search_name"),
+    ids("venues", "search_name"),
+    ids("venues", "search_city"),
   ]);
 
   let artistEventIds: string[] = [];
@@ -71,7 +69,7 @@ export async function searchConcerts(supabase: SupabaseClient, filters: ConcertF
   };
 
   const venueIds = [...new Set([...venuesByName, ...venuesByCity])];
-  const requests = [events().ilike("title", like)];
+  const requests = [events().like("search_title", like)];
   if (artistEventIds.length > 0) requests.push(events().in("id", artistEventIds));
   if (venueIds.length > 0) requests.push(events().in("venue_id", venueIds));
 

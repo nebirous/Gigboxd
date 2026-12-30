@@ -4,12 +4,12 @@ import { artistConcerts } from "./artist-concerts";
 
 const GOYA = { id: "goya", name: "Goya" };
 const event = (id: string, title: string, date: string, extra = {}) =>
-  ({ id, title, date, end_date: null, setlist_fm_id: null, event_artists: [], ...extra });
+  ({ id, title, date, end_date: null, event_artists: [], ...extra });
 const lineup = (...names: string[]) => ({ event_artists: names.map((name) => ({ artists: { id: name, name } })) });
 
 function client(linked: unknown[], titled: unknown[], error: Error | null = null) {
   const query = (data: unknown[]) => {
-    const self = { eq: () => self, ilike: () => self, order: () => self, limit: async () => ({ data, error }) };
+    const self = { eq: () => self, like: () => self, order: () => self, limit: async () => ({ data, error }) };
     return self;
   };
   return { from: () => ({ select: (columns: string) => query(columns.includes("!inner") ? linked : titled) }) } as unknown as SupabaseClient;
@@ -36,19 +36,18 @@ describe("an artist's concerts", () => {
   it("only trusts a title when it really names the artist", async () => {
     const db = client([], [
       event("yes", "GOYA + invitados", "2020-01-01"),
-      event("import", "Goya at Sala X", "2020-01-02", { setlist_fm_id: "1" }),
+      event("named", "Goya at Sala X", "2020-01-02"),
       event("inside", "Goyarrola", "2020-01-03"),
-      event("venue", "Vetusta Morla at Teatro Goya", "2020-01-04", { setlist_fm_id: "2" }),
       event("other", "Noche Goya", "2020-01-05", lineup("Otra banda")),
     ]);
 
-    expect(ids((await artistConcerts(db, GOYA, "2026-01-01")).past)).toEqual(["import", "yes"]);
+    expect(ids((await artistConcerts(db, GOYA, "2026-01-01")).past)).toEqual(["named", "yes"]);
   });
 
-  it("does not repeat a night that was also imported", async () => {
+  it("does not repeat a night that was written down twice", async () => {
     const db = client(
       [event("mine", "Gira", "2020-01-01", lineup("goya"))],
-      [event("import", "Goya at Sala X", "2020-01-01", { setlist_fm_id: "1" })],
+      [event("named", "Goya at Sala X", "2020-01-01")],
     );
 
     expect(ids((await artistConcerts(db, GOYA, "2026-01-01")).past)).toEqual(["mine"]);
