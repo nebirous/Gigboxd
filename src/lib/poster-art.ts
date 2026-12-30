@@ -1,4 +1,7 @@
 /**
+ * Held in reserve: the posters now use the pixel art in poster-pixel.ts, which borrows
+ * the palettes and helpers from here.
+ *
  * The drawing on a typographic poster. The colour at the top turns into the one
  * at the bottom through a simple shape, leaving both ends clear for the text.
  * Everything is drawn on a 100 × 150 canvas and depends only on the seed, so a
@@ -51,7 +54,7 @@ export const pick = <T>(items: readonly T[], random: Random) => items[Math.floor
 
 const n = (value: number) => String(Math.round(value * 100) / 100);
 
-function mix(from: string, to: string, amount: number) {
+export function mix(from: string, to: string, amount: number) {
   const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
   return "#" + [1, 3, 5]
     .map((i) => Math.round(channel(from, i) * (1 - amount) + channel(to, i) * amount).toString(16).padStart(2, "0"))

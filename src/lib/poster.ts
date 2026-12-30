@@ -1,4 +1,4 @@
-import { posterArt } from "./poster-art";
+import { pixelArt } from "./poster-pixel";
 
 /** What a typographic poster says when a concert has no picture of its own. */
 
@@ -42,14 +42,14 @@ export function posterText(event: PosterEvent) {
   const support = (named ? links.filter((link) => !leads.includes(link)) : [...headliners, ...links.filter((l) => !l.headliner)])
     .map((link) => link.name);
 
-  return { heading, support, date, art: posterArt(heading.join(), event.date ?? "") };
+  return { heading, support, date, art: pixelArt(heading.join(), event.date ?? "") };
 }
 
-const LINE = 1.04;
+const LINE = 0.88;
 
-/** Rows a text takes at a given size, estimating half an em per letter. */
+/** Rows a text takes at a given size, estimating the average letter of the pixel typeface. */
 function rows(line: string, size: number) {
-  const perRow = 84 / (size * 0.52);
+  const perRow = 84 / (size * 0.42);
   let count = 1;
   let used = 0;
   for (const word of line.split(/\s+/)) {
@@ -65,8 +65,8 @@ function rows(line: string, size: number) {
 /** Largest type that keeps the heading above the drawing, in percent of the poster's width. */
 export function fitHeading(lines: string[]) {
   const longestWord = Math.max(...lines.flatMap((line) => line.split(/\s+/)).map((word) => [...word].length));
-  let size = Math.max(6, Math.min(20, 84 / (longestWord * 0.61)));
+  let size = Math.max(6, Math.min(24, 84 / (longestWord * 0.45)));
   const height = () => lines.reduce((total, line) => total + rows(line, size) * size * LINE, 0) + (lines.length - 1) * size * 0.2;
-  while (size > 6 && height() > 42) size -= 0.5;
+  while (size > 6 && height() > 36) size -= 0.5;
   return { size: Math.round(size * 10) / 10, height: height() };
 }
