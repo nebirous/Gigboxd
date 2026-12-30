@@ -12,7 +12,7 @@ import { EntryFields } from "./log/entry-fields";
 import { useI18n } from "./i18n-provider";
 import { logGig } from "@/app/actions/log-gig";
 import { today } from "@/lib/format";
-import { statusesFor, type LogError, type LogStatus } from "@/lib/log-entry";
+import { manualLineup, statusesFor, type LogError, type LogStatus } from "@/lib/log-entry";
 
 interface LogGigModalProps {
   isOpen: boolean;
@@ -184,6 +184,7 @@ function LogGigDialog({ onClose }: { onClose: () => void }) {
           </details>
 
           <EntryFields
+            artists={manualLineup(bands)}
             statuses={statuses}
             status={status}
             onStatusChange={setStatus}

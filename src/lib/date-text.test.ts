@@ -23,5 +23,7 @@ describe("dates typed as day/month/year", () => {
   it("shows dates the same way in both languages", () => {
     expect(formatEventDate("2016-07-06", "es")).toBe("06/07/2016");
     expect(formatEventDate("2016-07-06", "en")).toBe("06/07/2016");
+    expect(formatEventDate("2026-08-27", "es", "2026-08-29")).toBe("27/08/2026 – 29/08/2026");
+    expect(formatEventDate("2026-08-27", "es", "2026-08-27")).toBe("27/08/2026");
   });
 });

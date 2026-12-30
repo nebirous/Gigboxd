@@ -4,7 +4,7 @@ const rpc = vi.hoisted(() => vi.fn());
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({
-    auth: { getSession: async () => ({ data: { session: { user: { id: "user-1" } } } }) },
+    auth: { getClaims: async () => ({ data: { claims: { sub: "user-1" } } }) },
     rpc,
   }),
 }));
@@ -37,6 +37,21 @@ describe("logGig", () => {
     })]);
   });
 
+  it("maps scores to the right manual artist, ignoring blank and repeated names", async () => {
+    const bands = JSON.stringify([{ name: "First" }, { name: "" }, { name: " SECOND " }, { name: "first" }]);
+    await logGig(gig({ bands, rating: "", artistRatings: '{"second":4.5}' }));
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("log_gig_with_ratings", expect.objectContaining({
+      p_rating: null,
+      p_bands: [{ name: "First", isHeadliner: false }, { name: "SECOND", isHeadliner: false, rating: 4.5 }],
+    }));
+  });
+
+  it("cannot rate the same artist twice to enable a solo rating", async () => {
+    const bands = JSON.stringify([{ name: "One" }, { name: "one " }]);
+    expect(await logGig(gig({ bands, artistRatings: '{"one":4.5}' }))).toEqual({ error: "rating" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("explains a duplicate entry", async () => {
     rpc.mockResolvedValue({ error: { code: "23505", message: "duplicate key" } });
 
@@ -44,9 +59,13 @@ describe("logGig", () => {
   });
 
   it("sends no rating for a Going show", async () => {
-    await logGig(gig({ status: "Going", date: "2099-05-01" }));
-
-    expect(rpc.mock.calls[0][1]).toMatchObject({ p_rating: null });
+    await logGig(gig({
+      status: "Going", date: "2099-05-01", artistRatings: '{"one":4}',
+      bands: '[{"name":"One","rating":4},{"name":"Two"}]',
+    }));
+    expect(rpc.mock.calls[0]).toMatchObject(["log_gig", {
+      p_rating: null, p_bands: [{ name: "One", isHeadliner: false }, { name: "Two", isHeadliner: false }],
+    }]);
   });
 
   it("names the night after the headliner when there is no tour name", async () => {

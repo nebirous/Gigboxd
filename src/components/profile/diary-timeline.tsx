@@ -31,7 +31,7 @@ export function TimelineNight({ night, locale }: { night: Night; locale: Locale 
         <Poster event={events} className={`shrink-0 self-start ${events.is_festival ? "w-24 sm:w-32" : "w-16 sm:w-24"}`} />
         <div className="min-w-0 flex-1">
           <time dateTime={events.date} className="text-xs font-semibold text-accent">
-            {formatEventDate(events.date, locale)}
+            {formatEventDate(events.date, locale, events.end_date)}
           </time>
           <h3 className="font-display text-lg font-semibold leading-tight text-white">{heading}</h3>
           {detail && <p className="mt-0.5 text-sm text-zinc-400">{detail}</p>}

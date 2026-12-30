@@ -7,19 +7,22 @@ import { useI18n } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { EntryFields } from "@/components/log/entry-fields";
 import { formatEventDate } from "@/lib/format";
-import { statusesFor, type LogError, type LogStatus } from "@/lib/log-entry";
+import { statusesFor, type LogError, type LogStatus, type RatingArtist } from "@/lib/log-entry";
 import { createLogEntry } from "./actions";
 
 export interface SavedLog {
   status: LogStatus;
   rating: number | null;
   review_text: string | null;
+  log_artist_ratings: { artist_id: string; rating: number }[];
 }
 
 export interface LoggedEvent {
   id: string;
   title: string;
   date: string;
+  end_date: string | null;
+  event_artists: { is_headliner: boolean | null; artists: RatingArtist | null }[];
   venues: { name: string; city: string } | null;
 }
 
@@ -51,7 +54,7 @@ export function LogForm({ event, today, saveError, savedLog }: LogFormProps) {
         <header className="mb-6">
           <h1 className="text-3xl font-bold font-outfit text-white mb-1">{event.title}</h1>
           <p className="text-zinc-400">
-            {[formatEventDate(event.date, locale), event.venues && `${event.venues.name}, ${event.venues.city}`]
+            {[formatEventDate(event.date, locale, event.end_date), event.venues && `${event.venues.name}, ${event.venues.city}`]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -65,7 +68,7 @@ export function LogForm({ event, today, saveError, savedLog }: LogFormProps) {
 
         <form action={createLogEntry} className="space-y-6 glass p-5 md:p-8 rounded-2xl border border-zinc-800/50">
           <input type="hidden" name="eventId" value={event.id} />
-          <Fields statuses={statusesFor(event.date, today)} savedLog={savedLog} />
+          <Fields event={event} statuses={statusesFor(event.date, today, event.end_date)} savedLog={savedLog} />
           <Submit />
         </form>
       </div>
@@ -73,15 +76,19 @@ export function LogForm({ event, today, saveError, savedLog }: LogFormProps) {
   );
 }
 
-function Fields({ statuses, savedLog }: { statuses: LogStatus[]; savedLog: SavedLog | null }) {
+function Fields({ event, statuses, savedLog }: { event: LoggedEvent; statuses: LogStatus[]; savedLog: SavedLog | null }) {
   // A plan saved before the night passed now asks what happened.
   const [status, setStatus] = useState<LogStatus>(
     savedLog && statuses.includes(savedLog.status) ? savedLog.status : statuses[0]
   );
   const [rating, setRating] = useState(savedLog?.rating ?? 0);
+  const artists = event.event_artists.flatMap((link) => link.artists ? [{ ...link.artists, headliner: link.is_headliner }] : [])
+    .sort((a, b) => Number(b.headliner) - Number(a.headliner) || a.name.localeCompare(b.name));
 
   return (
     <EntryFields
+      artists={artists}
+      savedRatings={savedLog?.log_artist_ratings}
       statuses={statuses}
       status={status}
       onStatusChange={setStatus}

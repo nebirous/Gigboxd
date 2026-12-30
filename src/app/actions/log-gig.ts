@@ -3,13 +3,13 @@
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { today } from "@/lib/format";
-import { databaseError, parseEntry, type LogError } from "@/lib/log-entry";
+import { databaseError, manualLineup, parseEntry, type LogError } from "@/lib/log-entry";
 
 export async function logGig(formData: FormData): Promise<{ error: LogError } | { eventId: string }> {
   const supabase = await createClient();
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: auth } = await supabase.auth.getClaims();
 
-  if (!session) return { error: "session" };
+  if (!auth?.claims) return { error: "session" };
 
   const text = (name: string) => String(formData.get(name) || "").trim();
   const date = text("date");
@@ -17,18 +17,16 @@ export async function logGig(formData: FormData): Promise<{ error: LogError } | 
   const venueCity = text("venueCity");
   const venueCountry = text("venueCountry");
 
-  let bands: { name: string; isHeadliner: boolean }[] = [];
+  let bands: ReturnType<typeof manualLineup>;
   try {
-    bands = (JSON.parse(text("bands") || "[]") as typeof bands)
-      .map((band) => ({ name: band.name.trim(), isHeadliner: Boolean(band.isHeadliner) }))
-      .filter((band) => band.name);
+    bands = manualLineup(JSON.parse(text("bands") || "[]"));
   } catch {
     return { error: "missing" };
   }
 
   if (bands.length === 0 || !date || !venueName || !venueCity || !venueCountry) return { error: "missing" };
 
-  const entry = parseEntry(formData, date, today());
+  const entry = parseEntry(formData, date, today(), bands.map((band) => band.id));
   if ("error" in entry) return entry;
 
   // Without a tour or festival name, the night is known by who headlined it.
@@ -36,7 +34,8 @@ export async function logGig(formData: FormData): Promise<{ error: LogError } | 
   const title = text("title") || (headliners.length ? headliners : bands.slice(0, 1)).map((b) => b.name).join(" + ");
 
   // One transaction in the database: venue, event, log and bands, or nothing.
-  const { data: eventId, error } = await supabase.rpc("log_gig", {
+  const ratings = new Map(Object.entries(entry.artistRatings ?? {}));
+  const { data: eventId, error } = await supabase.rpc(ratings.size ? "log_gig_with_ratings" : "log_gig", {
     p_title: title,
     p_date: date,
     p_image_url: text("imageUrl") || null,
@@ -46,7 +45,9 @@ export async function logGig(formData: FormData): Promise<{ error: LogError } | 
     p_status: entry.status,
     p_rating: entry.rating,
     p_review: entry.review,
-    p_bands: bands,
+    p_bands: bands.map(({ id, name, isHeadliner }) => ({
+      name, isHeadliner, ...(ratings.has(id) && { rating: ratings.get(id) }),
+    })),
   });
 
   if (error) {

@@ -10,9 +10,10 @@ interface RatingProps {
   onChange?: (value: number) => void;
   readonly?: boolean;
   size?: number;
+  label?: string;
 }
 
-export function Rating({ value, onChange, readonly = false, size = 28 }: RatingProps) {
+export function Rating({ value, onChange, readonly = false, size = 28, label }: RatingProps) {
   const [hoverValue, setHoverValue] = useState<number | null>(null);
 
   const displayValue = hoverValue !== null ? hoverValue : value;
@@ -27,27 +28,28 @@ export function Rating({ value, onChange, readonly = false, size = 28 }: RatingP
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    const step = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[e.key];
+    const step = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5, Home: -5, End: 5 }[e.key];
     if (!editable || !step) return;
     e.preventDefault();
+    setHoverValue(null);
     onChange!(Math.max(0, Math.min(5, value + step)));
   };
 
-  const label = value ? t.log.ratingValue.replace("{value}", value.toLocaleString(locale)) : t.log.ratingNone;
+  const valueText = value ? t.log.ratingValue.replace("{value}", value.toLocaleString(locale)) : t.log.ratingNone;
 
   return (
     <div
       className={clsx(
         "inline-flex items-center gap-1",
-        !readonly && "cursor-pointer touch-none"
+        editable && "cursor-pointer touch-pan-y rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       )}
       role={editable ? "slider" : "img"}
       tabIndex={editable ? 0 : undefined}
-      aria-label={editable ? t.log.rating : label}
+      aria-label={editable ? label ?? t.log.rating : valueText}
       aria-valuemin={editable ? 0 : undefined}
       aria-valuemax={editable ? 5 : undefined}
       aria-valuenow={editable ? value : undefined}
-      aria-valuetext={editable ? label : undefined}
+      aria-valuetext={editable ? valueText : undefined}
       onKeyDown={handleKeyDown}
       onPointerMove={(e) => editable && e.pointerType === "mouse" && setHoverValue(valueAt(e))}
       onPointerLeave={() => setHoverValue(null)}

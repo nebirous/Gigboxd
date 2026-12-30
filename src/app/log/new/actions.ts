@@ -17,23 +17,22 @@ export async function createLogEntry(formData: FormData) {
   const eventId = String(formData.get("eventId") || "");
   if (!eventId) redirect("/discover");
 
-  const { data: event } = await supabase.from("events").select("date").eq("id", eventId).maybeSingle();
+  const { data: event, error: readError } = await supabase.from("events")
+    .select("date, end_date, event_artists ( artist_id )").eq("id", eventId).maybeSingle();
+  if (readError) throw new Error("Could not load the event and its line-up.");
   if (!event) redirect("/discover");
 
-  const entry = parseEntry(formData, event.date, today());
+  const artistIds = event.event_artists.map((link) => link.artist_id);
+  const entry = parseEntry(formData, event.date, today(), artistIds, event.end_date);
   if ("error" in entry) redirect(`/log/new?eventId=${eventId}&error=${entry.error}`);
 
-  // Insert or update (upsert) the log entry
-  const { error } = await supabase.from("logs").upsert(
-    {
-      user_id: data.claims.sub,
-      event_id: eventId,
-      status: entry.status,
-      rating: entry.rating,
-      review_text: entry.review,
-    },
-    { onConflict: "user_id,event_id" }
-  );
+  const { error } = await supabase.rpc("save_log_entry", {
+    p_event_id: eventId,
+    p_status: entry.status,
+    p_rating: entry.rating,
+    p_review: entry.review,
+    p_artist_ratings: entry.artistRatings,
+  });
 
   if (error) {
     console.error("Failed to save log entry:", error);

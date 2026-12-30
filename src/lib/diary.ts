@@ -9,6 +9,7 @@ export interface DiaryEntry {
     id: string;
     title: string;
     date: string;
+    end_date?: string | null;
     image_url: string | null;
     is_festival: boolean | null;
     venues: { id: string; name: string; city: string } | null;
@@ -92,7 +93,7 @@ export function buildDiary(entries: DiaryEntry[], today: string, filter: DiaryFi
       venues: ranking(venues.map((v) => ({ key: v.id, name: v.name }))),
       cities: ranking(venues.map((v) => ({ key: fold(v.city), name: v.city }))),
     },
-    upcoming: plans.filter((n) => n.events.date >= today),
-    toConfirm: plans.filter((n) => n.events.date < today),
+    upcoming: plans.filter((n) => (n.events.end_date ?? n.events.date) >= today),
+    toConfirm: plans.filter((n) => (n.events.end_date ?? n.events.date) < today),
   };
 }

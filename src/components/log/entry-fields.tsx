@@ -2,7 +2,8 @@
 
 import { useI18n } from "@/components/i18n-provider";
 import { Rating } from "@/components/ui/rating";
-import type { LogStatus } from "@/lib/log-entry";
+import type { LogStatus, RatingArtist } from "@/lib/log-entry";
+import { ArtistRatings } from "./artist-ratings";
 
 interface EntryFieldsProps {
   statuses: LogStatus[];
@@ -11,10 +12,14 @@ interface EntryFieldsProps {
   rating: number;
   onRatingChange: (rating: number) => void;
   defaultReview?: string;
+  artists: RatingArtist[];
+  savedRatings?: { artist_id: string; rating: number }[];
 }
 
 /** Attendance, rating and notes: the same in both ways of saving. */
-export function EntryFields({ statuses, status, onStatusChange, rating, onRatingChange, defaultReview }: EntryFieldsProps) {
+export function EntryFields({
+  statuses, status, onStatusChange, rating, onRatingChange, defaultReview, artists, savedRatings,
+}: EntryFieldsProps) {
   const { t } = useI18n();
 
   return (
@@ -43,7 +48,7 @@ export function EntryFields({ statuses, status, onStatusChange, rating, onRating
       {status === "Attended" && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-semibold text-zinc-400">{t.log.rating}</span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {rating > 0 && (
               <button type="button" onClick={() => onRatingChange(0)} className="text-sm text-zinc-400 underline hover:text-white">
                 {t.log.ratingClear}
@@ -53,6 +58,8 @@ export function EntryFields({ statuses, status, onStatusChange, rating, onRating
           </div>
         </div>
       )}
+
+      <ArtistRatings artists={artists} saved={savedRatings} active={status === "Attended"} />
 
       <label className="block space-y-2">
         <span className="text-sm font-semibold text-zinc-400">{t.log.review}</span>

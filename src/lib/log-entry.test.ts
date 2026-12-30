@@ -23,6 +23,23 @@ describe("parseEntry", () => {
     expect(parse({ status: "Attended" }, "2027-06-01")).toEqual({ error: "futureAttended" });
     expect(parse({ status: "Going", rating: "4" }, "2026-12-30")).toMatchObject({ status: "Going", rating: null });
   });
+
+  it("allows plans until the end of a multi-day festival", () => {
+    const plan = form({ status: "Going" });
+    expect(parseEntry(plan, "2026-08-27", "2026-08-29", [], "2026-08-29")).toMatchObject({ status: "Going" });
+    expect(parseEntry(plan, "2026-08-27", "2026-08-30", [], "2026-08-29")).toEqual({ error: "pastGoing" });
+  });
+
+  it("distinguishes removing all scores from an omitted field", () => {
+    expect(parse({ artistRatings: "{}" })).toMatchObject({ artistRatings: {} });
+    expect(parse({})).toMatchObject({ artistRatings: null });
+  });
+
+  it("rejects malformed or out-of-range artist ratings", () => {
+    for (const artistRatings of ['{"a":4.1}', '{"a":0}', '{"a":6}', '{"a":"4"}', '{"a":null}', "[]", "null", "{"]) {
+      expect(parseEntry(form({ artistRatings }), "2024-01-01", "2024-01-02", ["a", "b"])).toEqual({ error: "rating" });
+    }
+  });
 });
 
 describe("databaseError", () => {

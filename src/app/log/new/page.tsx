@@ -20,8 +20,12 @@ export default async function LogNewPage({ searchParams }: LogNewPageProps) {
     }
 
     const [saved, found] = await Promise.all([
-      supabase.from("logs").select("status, rating, review_text").eq("user_id", auth.claims.sub).eq("event_id", eventId).maybeSingle(),
-      supabase.from("events").select("id, title, date, venues ( name, city )").eq("id", eventId).maybeSingle(),
+      supabase.from("logs")
+        .select("status, rating, review_text, log_artist_ratings ( artist_id, rating )")
+        .eq("user_id", auth.claims.sub).eq("event_id", eventId).maybeSingle(),
+      supabase.from("events")
+        .select("id, title, date, end_date, venues ( name, city ), event_artists ( is_headliner, artists ( id, name ) )")
+        .eq("id", eventId).maybeSingle(),
     ]);
 
     // An empty form here would overwrite the saved entry on submit.

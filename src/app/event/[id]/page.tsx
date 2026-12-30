@@ -38,7 +38,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const entry = auth?.claims
     ? await supabase
         .from("logs")
-        .select("status, rating, review_text")
+        .select("status, rating, review_text, log_artist_ratings ( artist_id, rating )")
         .eq("user_id", auth.claims.sub)
         .eq("event_id", id)
         .maybeSingle()
@@ -54,8 +54,10 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     artists: { id: string; name: string } | null;
   }[];
   const artists = [...links].sort((a, b) => Number(b.is_headliner) - Number(a.is_headliner));
-  const isUpcoming = event.date > today();
-  const isPast = event.date < today();
+  const ratings = new Map((log?.log_artist_ratings ?? []).map(({ artist_id, rating }) => [artist_id, rating]));
+  const currentDate = today();
+  const isUpcoming = event.date > currentDate;
+  const isPast = (event.end_date ?? event.date) < currentDate;
   const planPassed = log?.status === "Going" && isPast;
   const formHref = `/log/new?eventId=${event.id}`;
 
@@ -84,8 +86,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             <h1 className="font-display text-3xl font-semibold leading-tight text-white md:text-4xl">{event.title}</h1>
             <p className="mt-3 flex items-center gap-2 text-zinc-300">
               <Calendar className="h-4 w-4 shrink-0 text-zinc-500" />
-              {formatEventDate(event.date, locale)}
-              {event.end_date && event.end_date !== event.date && ` – ${formatEventDate(event.end_date, locale)}`}
+              {formatEventDate(event.date, locale, event.end_date)}
               {isUpcoming && <span className="text-accent">· {t.event.upcoming}</span>}
               {event.is_festival && <span className="text-neon-green">· Festival</span>}
             </p>
@@ -124,6 +125,23 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                     </span>
                   </div>
                   {log.rating != null && <Rating value={log.rating} readonly size={22} />}
+                  {ratings.size > 0 && (
+                    <div className="space-y-2 border-t border-zinc-800 pt-3">
+                      <h3 className="text-sm font-semibold text-zinc-400">{t.log.artistRatings}</h3>
+                      <ul className="space-y-2">
+                        {artists.map(({ artists: artist }) => {
+                          if (!artist) return null;
+                          const score = ratings.get(artist.id);
+                          return score != null && (
+                            <li key={artist.id} className="flex flex-wrap items-center justify-between gap-1 text-sm">
+                              <Link href={`/artist/${artist.id}`} className="wrap-anywhere hover:underline">{artist.name}</Link>
+                              <Rating value={score} readonly size={16} />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
                   {log.review_text && <p className="whitespace-pre-wrap break-words text-sm text-zinc-200">{log.review_text}</p>}
                   {planPassed && <p className="text-sm text-accent">{t.event.didYouGo}</p>}
                   <Link href={formHref} className="block">

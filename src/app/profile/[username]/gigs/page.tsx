@@ -30,7 +30,7 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
     .from("logs")
     .select(
       `id, status, rating, review_text,
-       events ( id, title, date, image_url, is_festival,
+       events ( id, title, date, end_date, image_url, is_festival,
          venues ( id, name, city ),
          event_artists ( is_headliner, artists ( id, name ) ) )`
     )
@@ -158,7 +158,7 @@ function Plans({ title, nights, locale, href }: {
         {nights.map((night) => (
           <li key={night.id}>
             <Link href={href(night)} className="flex gap-3 py-2 text-sm hover:text-white">
-              <span className="shrink-0 text-zinc-400">{formatEventDate(night.events.date, locale)}</span>
+              <span className="text-right text-zinc-400">{formatEventDate(night.events.date, locale, night.events.end_date)}</span>
               <span className="truncate text-white">{artistNames(night).join(", ") || night.events.title}</span>
             </Link>
           </li>

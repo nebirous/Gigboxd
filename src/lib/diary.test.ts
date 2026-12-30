@@ -40,6 +40,13 @@ describe("buildDiary", () => {
     expect(diary.toConfirm.map((n) => n.id)).toEqual(["stale"]);
   });
 
+  it("asks for confirmation only after the last day of a festival", () => {
+    const festival = entry("fest", "2026-08-27", { festival: true, status: "Going" });
+    festival.events!.end_date = "2026-08-29";
+    expect(buildDiary([festival], "2026-08-29").upcoming).toEqual([festival]);
+    expect(buildDiary([festival], "2026-08-30").toConfirm).toEqual([festival]);
+  });
+
   it("does not count a festival's line-up as artists seen", () => {
     expect(diary.stats.artists[0]).toEqual({ name: "Triángulo", count: 2 });
     expect(diary.stats.venues[0]).toEqual({ name: "Sala A", count: 3 });
