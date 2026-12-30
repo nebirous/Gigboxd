@@ -62,15 +62,15 @@ export function TopNav() {
         </div>
 
         {/* Right Side Actions */}
-        <div className="flex items-center gap-4">
-          <div className="flex gap-1" role="group" aria-label={t.nav.language}>
+        <div className="flex items-center gap-2">
+          <div className="flex" role="group" aria-label={t.nav.language}>
             {LOCALES.map((option) => (
               <button
                 key={option}
                 onClick={() => setLocale(option)}
                 aria-pressed={locale === option}
                 className={clsx(
-                  "px-1.5 py-1 text-xs font-bold uppercase transition-colors hover:text-white",
+                  "h-11 min-w-9 text-xs font-bold uppercase transition-colors hover:text-white",
                   locale === option ? "text-white" : "text-zinc-500"
                 )}
               >
@@ -79,7 +79,7 @@ export function TopNav() {
             ))}
           </div>
           {!isAuthPage && <>
-          <Link href="/discover" aria-label={t.nav.search} className="text-zinc-400 hover:text-white transition-colors">
+          <Link href="/discover" aria-label={t.nav.search} className="hidden h-11 w-11 items-center justify-center text-zinc-400 transition-colors hover:text-white md:flex">
             <Search size={20} strokeWidth={2} />
           </Link>
           
@@ -89,7 +89,7 @@ export function TopNav() {
               {t.nav.log}
             </Button>
             {/* Mobile icon-only log button */}
-            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="icon" aria-label={t.nav.logAria} className="sm:hidden h-8 w-8 rounded-lg">
+            <Button onClick={() => setIsLogModalOpen(true)} variant="neon" size="icon" aria-label={t.nav.logAria} className="sm:hidden rounded-lg">
               <Plus size={16} strokeWidth={3} />
             </Button>
           </div>
@@ -98,7 +98,7 @@ export function TopNav() {
 
       </div>
 
-      {!isAuthPage && <div className="flex md:hidden items-center justify-center gap-6 pb-3 px-4 overflow-x-auto no-scrollbar">
+      {!isAuthPage && <div className="flex md:hidden items-center justify-around px-2">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -106,7 +106,7 @@ export function TopNav() {
               key={item.href}
               href={item.href}
               className={clsx(
-                "text-xs font-bold tracking-wider transition-colors hover:text-white whitespace-nowrap",
+                "flex h-11 flex-1 items-center justify-center text-xs font-bold tracking-wider transition-colors hover:text-white whitespace-nowrap",
                 isActive ? "text-white" : "text-zinc-400"
               )}
             >

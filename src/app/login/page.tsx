@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <AuthField name="email" type="email" label={t.auth.email} autoComplete="email" placeholder={t.auth.emailPlaceholder} />
         <AuthField name="password" type="password" label={t.auth.password} autoComplete="current-password" />
         <AuthSubmit>{t.auth.login}</AuthSubmit>
-        <Link href="/forgot-password" className="block text-center text-sm text-zinc-400 hover:text-white">{t.auth.forgot}</Link>
+        <Link href="/forgot-password" className="block py-2 text-center text-sm text-zinc-400 hover:text-white">{t.auth.forgot}</Link>
       </form>
     </AuthCard>
   );

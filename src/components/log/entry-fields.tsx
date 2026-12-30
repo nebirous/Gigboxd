@@ -50,7 +50,7 @@ export function EntryFields({
           <span className="text-sm font-semibold text-zinc-400">{t.log.rating}</span>
           <div className="flex flex-wrap items-center gap-3">
             {rating > 0 && (
-              <button type="button" onClick={() => onRatingChange(0)} className="text-sm text-zinc-400 underline hover:text-white">
+              <button type="button" onClick={() => onRatingChange(0)} className="p-2 text-sm text-zinc-400 underline hover:text-white">
                 {t.log.ratingClear}
               </button>
             )}

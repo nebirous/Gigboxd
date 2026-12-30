@@ -51,7 +51,7 @@ export function BestGigsSection({ bestGigs, logs, isOwnProfile }: BestGigsSectio
       <div className="mb-4 flex items-baseline justify-between border-b border-zinc-800 pb-2">
         <h2 className="font-display text-xl font-semibold text-white">{t.profile.favourites}</h2>
         {isOwnProfile && (bestGigs.length > 0 || isEditing) && (
-          <button type="button" onClick={() => setIsEditing(!isEditing)} className="text-sm text-zinc-400 hover:text-white">
+          <button type="button" onClick={() => setIsEditing(!isEditing)} className="-my-2 py-2 pl-3 text-sm text-zinc-400 hover:text-white">
             {isEditing ? t.profile.done : t.profile.editFavourites}
           </button>
         )}

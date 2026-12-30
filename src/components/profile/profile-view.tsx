@@ -119,7 +119,7 @@ function Shelf({ title, logs, href, linkLabel, linkText, empty, find }: ShelfPro
       <div className="mb-4 flex items-baseline justify-between border-b border-zinc-800 pb-2">
         <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
         {logs.length > 0 && (
-          <Link href={href} aria-label={linkLabel} className="text-sm text-zinc-400 hover:text-white">{linkText}</Link>
+          <Link href={href} aria-label={linkLabel} className="-my-2 py-2 pl-3 text-sm text-zinc-400 hover:text-white">{linkText}</Link>
         )}
       </div>
       {logs.length > 0 ? (

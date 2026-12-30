@@ -63,7 +63,7 @@ export function Poster({ event, className = "" }: { event: PosterEvent; classNam
 
       {image && (
         <PosterImage src={image} fill={Boolean(photo)}>
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2 pt-6">
+          <div className="absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2 pt-6 @min-[60px]:block">
             <p className="line-clamp-3 font-display text-[13px] font-semibold leading-tight text-white">{event.title}</p>
             {date && <p className="mt-0.5 text-[11px] text-zinc-400">{date.year}</p>}
           </div>

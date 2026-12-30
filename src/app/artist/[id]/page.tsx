@@ -42,7 +42,7 @@ export default async function ArtistPage({ params }: ArtistPageProps) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6">
-      <Link href="/discover" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white">
+      <Link href="/discover" className="-my-2 inline-flex items-center gap-1.5 py-2 text-sm text-zinc-400 hover:text-white">
         <ArrowLeft size={14} /> {t.artist.back}
       </Link>
 

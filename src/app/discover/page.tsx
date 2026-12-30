@@ -57,7 +57,7 @@ export default function DiscoverPage() {
   const results = isSearching && !isLoading ? found : undefined;
 
   return (
-    <div className="min-h-screen p-4 pt-8 md:p-8 max-w-3xl mx-auto">
+    <div className="p-4 pt-8 md:p-8 max-w-3xl mx-auto">
       <header className="mb-6">
         <h1 className="text-3xl font-display font-semibold text-white mb-2">{t.discover.title}</h1>
         <p className="text-zinc-400">{t.discover.subtitle}</p>
@@ -79,24 +79,26 @@ export default function DiscoverPage() {
       </div>
 
       <div className="mb-8 flex flex-wrap items-center gap-2">
-        {(["past", "upcoming"] as const).map((option) => (
-          <button
-            key={option}
-            onClick={() => setWhen(option)}
-            aria-pressed={when === option}
-            className={`h-10 rounded-lg border px-4 text-sm font-semibold transition-colors ${
-              when === option ? "border-neon-cyan text-white" : "border-zinc-700/50 text-zinc-400 hover:text-white"
-            }`}
-          >
-            {t.discover[option]}
-          </button>
-        ))}
+        <div className="flex w-full gap-2 sm:w-auto">
+          {(["past", "upcoming"] as const).map((option) => (
+            <button
+              key={option}
+              onClick={() => setWhen(option)}
+              aria-pressed={when === option}
+              className={`h-11 flex-1 rounded-lg border px-4 text-sm font-semibold transition-colors ${
+                when === option ? "border-neon-cyan text-white" : "border-zinc-700/50 text-zinc-400 hover:text-white"
+              }`}
+            >
+              {t.discover[option]}
+            </button>
+          ))}
+        </div>
         <input
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder={t.discover.city}
           aria-label={t.discover.city}
-          className={`h-10 w-32 flex-1 rounded-lg px-3 text-sm ${inputClass}`}
+          className={`h-11 min-w-0 flex-1 rounded-lg px-3 text-sm ${inputClass}`}
         />
         <input
           value={year}
@@ -105,7 +107,7 @@ export default function DiscoverPage() {
           aria-label={t.discover.year}
           inputMode="numeric"
           maxLength={4}
-          className={`h-10 w-20 rounded-lg px-3 text-sm ${inputClass}`}
+          className={`h-11 w-24 rounded-lg px-3 text-sm ${inputClass}`}
         />
       </div>
 

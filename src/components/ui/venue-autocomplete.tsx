@@ -80,7 +80,7 @@ export function VenueAutocomplete({ value, onChange, onSelect, placeholder, clas
       />
 
       {isOpen && (results.length > 0 || isLoading) && !disabled && (
-        <ul className="absolute z-50 w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl overflow-hidden custom-scrollbar max-h-60">
+        <ul className="absolute z-50 w-full mt-1 bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl custom-scrollbar max-h-60 overflow-y-auto overscroll-contain">
           {isLoading ? (
             <li className="px-4 py-3 text-xs text-zinc-500 text-center">{t.autocomplete.searching}</li>
           ) : (

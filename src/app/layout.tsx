@@ -30,11 +30,11 @@ export default async function RootLayout({
   return (
     <html lang={locale} className="dark">
       <body
-        className={`${body.variable} ${title.variable} ${pixel.variable} ${geistMono.variable} font-sans antialiased bg-zinc-950 text-zinc-200`}
+        className={`${body.variable} ${title.variable} ${pixel.variable} ${geistMono.variable} flex min-h-dvh flex-col font-sans antialiased bg-zinc-950 text-zinc-200`}
       >
         <I18nProvider locale={locale}>
           <TopNav />
-          <div className="min-h-screen">
+          <div className="flex-1">
             {children}
           </div>
         </I18nProvider>

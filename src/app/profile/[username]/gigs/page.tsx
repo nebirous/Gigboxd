@@ -54,7 +54,7 @@ export default async function DiaryTimelinePage({ params, searchParams }: GigsPa
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-12 text-zinc-200">
+    <div className="bg-zinc-950 pb-12 text-zinc-200">
       <main className="mx-auto max-w-3xl p-4 pt-8 sm:px-6">
         <ProfileHeader username={username} currentPath={path} />
 

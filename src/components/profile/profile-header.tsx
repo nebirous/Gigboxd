@@ -6,7 +6,7 @@ import { Avatar } from "./avatar";
 import { logout } from "@/app/login/actions";
 import { toggleFollow } from "@/app/profile/[username]/actions";
 
-const smallButton = "block rounded-lg border border-zinc-700 px-3 py-1 text-sm font-semibold text-zinc-400 hover:text-white";
+const smallButton = "block rounded-lg border border-zinc-700 px-3 py-1.5 text-sm font-semibold text-zinc-400 hover:text-white";
 
 interface ProfileHeaderProps {
   userId?: string;
@@ -104,10 +104,10 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
   return (
     <>
       <div className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6 pb-6">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Avatar url={profile.avatar_url} />
           <div className="min-w-0">
-            <h1 className="font-display text-3xl font-semibold leading-tight text-white wrap-anywhere">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold leading-tight text-white wrap-anywhere">
               {profile.full_name || profile.username}
             </h1>
             <p className="text-sm text-zinc-400 wrap-anywhere">
@@ -125,7 +125,7 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
                 <form action={handleFollowToggle}>
                   <button
                     type="submit"
-                    className={isFollowing ? smallButton : "rounded-lg border border-accent px-3 py-1 text-sm font-semibold text-accent hover:bg-accent/10"}
+                    className={isFollowing ? smallButton : "rounded-lg border border-accent px-3 py-1.5 text-sm font-semibold text-accent hover:bg-accent/10"}
                   >
                     {isFollowing ? t.profile.unfollow : t.profile.follow}
                   </button>

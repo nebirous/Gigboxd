@@ -38,7 +38,7 @@ export function LogForm({ event, today, saveError, savedLog }: LogFormProps) {
 
   if (!event) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center">
+      <div className="min-h-[60dvh] flex flex-col items-center justify-center p-4 text-center">
         <h1 className="text-xl font-display font-semibold text-white mb-2">{t.log.noEvent}</h1>
         <p className="text-zinc-500 mb-6">{t.log.noEventHint}</p>
         <Link href="/discover">
@@ -49,7 +49,7 @@ export function LogForm({ event, today, saveError, savedLog }: LogFormProps) {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 p-4 pt-8 text-zinc-200">
+    <div className="bg-zinc-950 p-4 pt-8 text-zinc-200">
       <div className="max-w-xl mx-auto">
         <header className="mb-6">
           <h1 className="text-3xl font-display font-semibold text-white mb-1">{event.title}</h1>

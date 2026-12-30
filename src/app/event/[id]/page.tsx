@@ -20,6 +20,14 @@ interface EventPageProps {
   }>;
 }
 
+// A festival's whole line-up would push everything else off a phone's screen.
+const SHOWN_ARTISTS = 8;
+
+interface LineupLink {
+  is_headliner: boolean;
+  artists: { id: string; name: string } | null;
+}
+
 export default async function EventPage({ params, searchParams }: EventPageProps) {
   const { id } = await params;
   const { error } = await searchParams;
@@ -58,10 +66,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
 
   const venue = event.venues;
   const location = [venue?.name, venue?.city, venue?.country].filter(Boolean).join(", ");
-  const links = (event.event_artists ?? []) as unknown as {
-    is_headliner: boolean;
-    artists: { id: string; name: string } | null;
-  }[];
+  const links = (event.event_artists ?? []) as unknown as LineupLink[];
   const artists = [...links].sort((a, b) => Number(b.is_headliner) - Number(a.is_headliner));
   const ratings = new Map((log?.log_artist_ratings ?? []).map(({ artist_id, rating }) => [artist_id, rating]));
   const currentDate = today();
@@ -71,7 +76,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const formHref = `/log/new?eventId=${event.id}`;
 
   return (
-    <div className="min-h-screen pb-20">
+    <div className="pb-20">
       {/* Backdrop que se funde con el fondo */}
       {image && (
         <div className="relative h-56 w-full overflow-hidden md:h-96">
@@ -93,33 +98,34 @@ export default async function EventPage({ params, searchParams }: EventPageProps
 
           <div>
             <h1 className="font-display text-3xl font-semibold leading-tight text-white md:text-4xl">{event.title}</h1>
-            <p className="mt-3 flex items-center gap-2 text-zinc-300">
-              <Calendar className="h-4 w-4 shrink-0 text-zinc-500" />
-              {formatEventDate(event.date, locale, event.end_date)}
-              {isUpcoming && <span className="text-accent">· {t.event.upcoming}</span>}
-              {event.is_festival && <span className="text-neon-green">· Festival</span>}
+            <p className="mt-3 flex items-start gap-2 text-zinc-300">
+              <Calendar className="mt-1 h-4 w-4 shrink-0 text-zinc-500" />
+              <span>
+                {formatEventDate(event.date, locale, event.end_date)}
+                {isUpcoming && <span className="text-accent"> · {t.event.upcoming}</span>}
+                {event.is_festival && <span className="text-neon-green"> · Festival</span>}
+              </span>
             </p>
-            <p className="mt-1 flex items-center gap-2 text-zinc-300">
-              <MapPin className="h-4 w-4 shrink-0 text-zinc-500" />
+            <p className="mt-1 flex items-start gap-2 text-zinc-300">
+              <MapPin className="mt-1 h-4 w-4 shrink-0 text-zinc-500" />
               {location || t.event.unknownVenue}
               {venue?.verified === false && <span className="text-sm text-zinc-500">· {t.venue.unverified}</span>}
             </p>
             {artists.length > 0 && (
-              <p className="mt-1 flex items-start gap-2 text-zinc-300">
+              <div className="mt-1 flex items-start gap-2 text-zinc-300">
                 <Music className="mt-1 h-4 w-4 shrink-0 text-zinc-500" />
-                <span>
-                  {artists.map((link, index) =>
-                    link.artists ? (
-                      <span key={link.artists.id}>
-                        {index > 0 && ", "}
-                        <Link href={`/artist/${link.artists.id}`} className="hover:text-white hover:underline">
-                          {link.artists.name}
-                        </Link>
-                      </span>
-                    ) : null
+                <div className="min-w-0">
+                  <ArtistNames artists={artists.slice(0, SHOWN_ARTISTS)} />
+                  {artists.length > SHOWN_ARTISTS && (
+                    <details>
+                      <summary className="cursor-pointer py-1.5 text-sm font-semibold text-zinc-400 hover:text-white">
+                        {t.artist.more.replace("{n}", String(artists.length - SHOWN_ARTISTS))}
+                      </summary>
+                      <ArtistNames artists={artists.slice(SHOWN_ARTISTS)} />
+                    </details>
                   )}
-                </span>
-              </p>
+                </div>
+              </div>
             )}
           </div>
 
@@ -169,7 +175,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                 </div>
               )}
             </div>
-            <Link href="/discover" className="mt-3 flex items-center justify-center gap-1.5 text-sm text-zinc-500 hover:text-white">
+            <Link href="/discover" className="mt-1 flex items-center justify-center gap-1.5 py-2.5 text-sm text-zinc-500 hover:text-white">
               <ArrowLeft size={14} /> {t.event.back}
             </Link>
           </aside>
@@ -189,4 +195,13 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       </div>
     </div>
   );
+}
+
+function ArtistNames({ artists }: { artists: LineupLink[] }) {
+  return artists.flatMap(({ artists: artist }) => (artist ? [artist] : [])).map((artist, index) => (
+    <span key={artist.id}>
+      {index > 0 && ", "}
+      <Link href={`/artist/${artist.id}`} className="hover:text-white hover:underline">{artist.name}</Link>
+    </span>
+  ));
 }

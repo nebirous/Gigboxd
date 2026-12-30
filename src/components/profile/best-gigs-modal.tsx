@@ -66,7 +66,7 @@ export function BestGigsModal({ onClose, position, logs }: BestGigsModalProps) {
             <h2 id="favourite-title" className="font-display text-2xl font-semibold text-white">{t.profile.pickFavourite}</h2>
             <p className="mt-1 text-sm text-zinc-400">{t.profile.pickHint}</p>
           </div>
-          <button type="button" onClick={() => dialog.current?.close()} aria-label={t.log.close} className="p-1 text-zinc-400 hover:text-white">
+          <button type="button" onClick={() => dialog.current?.close()} aria-label={t.log.close} className="-mr-2 -mt-2 p-3 text-zinc-400 hover:text-white">
             <X size={20} />
           </button>
         </div>
