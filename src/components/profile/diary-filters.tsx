@@ -4,91 +4,69 @@ import { Search } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/components/i18n-provider";
 
-interface DiaryFiltersProps {
-  initialSearch: string;
-  initialType: string;
-  initialReviewed: string;
-  initialStatus: string;
-}
+const fieldClass =
+  "rounded-lg border border-zinc-800 bg-zinc-950 py-2 text-sm text-white focus:border-neon-cyan focus:outline-none focus:ring-1 focus:ring-neon-cyan";
 
-export function DiaryFilters({
-  initialSearch,
-  initialType,
-  initialReviewed,
-  initialStatus,
-}: DiaryFiltersProps) {
+export function DiaryFilters() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useI18n();
 
-  const [search, setSearch] = useState(initialSearch);
+  const current = searchParams.get("q") ?? "";
+  const [search, setSearch] = useState(current);
   const debouncedSearch = useDebounce(search, 300);
 
   const updateUrl = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
-    if (value && value !== "all" && value !== "") {
+    if (value) {
       params.set(key, value);
     } else {
       params.delete(key);
     }
-    // Reset page to 1 when filters change
-    params.delete("page");
-
-    router.push(`${pathname}?${params.toString()}`);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   useEffect(() => {
     // When the debounced search changes, update the URL
-    if (debouncedSearch !== initialSearch) {
-      updateUrl("search", debouncedSearch);
-    }
+    if (debouncedSearch !== current) updateUrl("q", debouncedSearch);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8 flex flex-col sm:flex-row gap-4 items-center">
-      <div className="relative flex-1 w-full">
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-500">
-          <Search size={16} />
-        </div>
+    <div className="mb-4 flex flex-wrap gap-2">
+      <div className="relative min-w-full flex-1 sm:min-w-0">
+        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
         <input
-          type="text"
+          type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search event title..."
-          className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all"
+          placeholder={t.diary.search}
+          aria-label={t.diary.search}
+          className={`${fieldClass} w-full pl-10 pr-3`}
         />
       </div>
-
       <select
-        value={initialType}
+        value={searchParams.get("type") ?? ""}
         onChange={(e) => updateUrl("type", e.target.value)}
-        className="bg-zinc-950 border border-zinc-800 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all w-full sm:w-auto"
+        aria-label={t.diary.type}
+        className={`${fieldClass} flex-1 px-3 sm:flex-none`}
       >
-        <option value="all">All Events</option>
-        <option value="gig">Concerts Only</option>
-        <option value="festival">Festivals Only</option>
+        <option value="">{t.diary.allTypes}</option>
+        <option value="gig">{t.diary.concerts}</option>
+        <option value="festival">{t.diary.festivals}</option>
       </select>
-
       <select
-        value={initialStatus}
-        onChange={(e) => updateUrl("status", e.target.value)}
-        className="bg-zinc-950 border border-zinc-800 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all w-full sm:w-auto"
-      >
-        <option value="all">All Statuses</option>
-        <option value="Attended">Attended</option>
-        <option value="Going">Going</option>
-      </select>
-
-      <select
-        value={initialReviewed}
+        value={searchParams.get("reviewed") ?? ""}
         onChange={(e) => updateUrl("reviewed", e.target.value)}
-        className="bg-zinc-950 border border-zinc-800 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all w-full sm:w-auto"
+        aria-label={t.diary.notes}
+        className={`${fieldClass} flex-1 px-3 sm:flex-none`}
       >
-        <option value="all">Any Review Status</option>
-        <option value="true">Reviewed</option>
-        <option value="false">Not Reviewed</option>
+        <option value="">{t.diary.anyNotes}</option>
+        <option value="true">{t.diary.withNotes}</option>
+        <option value="false">{t.diary.withoutNotes}</option>
       </select>
     </div>
   );

@@ -2,6 +2,7 @@ import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { User } from "lucide-react";
 import Link from "next/link";
+import { getI18n } from "@/lib/i18n/server";
 import { logout } from "@/app/login/actions";
 import { toggleFollow } from "@/app/profile/[username]/actions";
 
@@ -13,6 +14,7 @@ interface ProfileHeaderProps {
 
 export async function ProfileHeader({ userId, username, currentPath }: ProfileHeaderProps) {
   const supabase = await createClient();
+  const { t } = await getI18n();
   const { data: sessionData } = await supabase.auth.getClaims();
   const currentUserId = sessionData?.claims?.sub;
 
@@ -77,10 +79,12 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
 
   if (logs) {
     logs.forEach((log: DiaryLog) => {
-      concertsCount++;
+      // A festival is not also a concert, and its line-up says nothing about who was watched.
       if (log.events?.is_festival) {
         festivalsCount++;
+        return;
       }
+      concertsCount++;
       if (log.events?.event_artists) {
         log.events.event_artists.forEach((ea) => {
           if (ea.artist_id) uniqueArtistIds.add(ea.artist_id);
@@ -126,13 +130,13 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
                         : "border-neon-cyan text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20"
                     }`}
                   >
-                    {isFollowing ? "Unfollow" : "Follow"}
+                    {isFollowing ? t.profile.unfollow : t.profile.follow}
                   </button>
                 </form>
               ) : (
                 <form action={logout}>
                   <button className="text-[10px] uppercase font-bold text-zinc-400 hover:text-white border border-zinc-700 rounded px-2 py-0.5">
-                    Edit Profile / Logout
+                    {t.profile.logout}
                   </button>
                 </form>
               )}
@@ -145,23 +149,23 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
         <div className="flex items-center gap-4 sm:gap-6 md:gap-8 pb-1 flex-wrap justify-center sm:justify-end">
           <div className="text-center">
             <span className="block text-2xl font-display text-white leading-none mb-1">{concertsCount}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Concerts</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.concerts}</span>
           </div>
           <div className="text-center">
             <span className="block text-2xl font-display text-white leading-none mb-1">{bandsCount}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Bands</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.bands}</span>
           </div>
           <div className="text-center">
             <span className="block text-2xl font-display text-white leading-none mb-1">{festivalsCount}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Festivals</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.festivals}</span>
           </div>
           <div className="text-center hidden sm:block">
             <span className="block text-2xl font-display text-white leading-none mb-1">{followersCount ?? 0}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Followers</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.followers}</span>
           </div>
           <div className="text-center hidden sm:block">
             <span className="block text-2xl font-display text-white leading-none mb-1">{followingCount ?? 0}</span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Following</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t.profile.following}</span>
           </div>
         </div>
       </div>
@@ -172,16 +176,14 @@ export async function ProfileHeader({ userId, username, currentPath }: ProfileHe
           href={isOwnProfile ? "/profile" : `/profile/${profile.username}`}
           className={`text-xs font-bold uppercase tracking-wider pb-2 block ${isProfileActive ? "text-white border-b-2 border-neon-cyan -mb-[12px]" : "text-zinc-500 hover:text-zinc-300"}`}
         >
-          Profile
+          {t.profile.profile}
         </Link>
-        <button className="text-xs font-bold text-zinc-500 hover:text-zinc-300 uppercase tracking-wider pb-2">Activity</button>
         <Link
           href={`/profile/${profile.username}/gigs`}
           className={`text-xs font-bold uppercase tracking-wider pb-2 block ${isDiaryActive ? "text-white border-b-2 border-neon-cyan -mb-[12px]" : "text-zinc-500 hover:text-zinc-300"}`}
         >
-          Diary
+          {t.profile.diary}
         </Link>
-        <button className="text-xs font-bold text-zinc-500 hover:text-zinc-300 uppercase tracking-wider pb-2">Network</button>
       </div>
     </>
   );

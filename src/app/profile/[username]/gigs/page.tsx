@@ -1,201 +1,169 @@
-import { Poster } from "@/components/ui/poster";
-import type { DiaryLog } from "@/lib/types";
 import { createClient } from "@/utils/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { Rating } from "@/components/ui/rating";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { DiaryFilters } from "@/components/profile/diary-filters";
+import { TimelineNight } from "@/components/profile/diary-timeline";
+import { artistNames, buildDiary, type Count, type DiaryEntry, type DiaryFilter, type Night } from "@/lib/diary";
+import { formatEventDate, today } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 
 interface GigsPageProps {
-  params: Promise<{
-    username: string;
-  }>;
-  searchParams: Promise<{
-    page?: string;
-    type?: string;
-    search?: string;
-    reviewed?: string;
-    status?: string;
-  }>;
+  params: Promise<{ username: string }>;
+  searchParams: Promise<DiaryFilter>;
 }
 
-export default async function GigsHistoryPage({ params, searchParams }: GigsPageProps) {
+export default async function DiaryTimelinePage({ params, searchParams }: GigsPageProps) {
   const { username } = await params;
-  const {
-    page = "1",
-    type = "all",
-    search = "",
-    reviewed = "all",
-    status = "Attended"
-  } = await searchParams;
+  const filter = await searchParams;
+  const { locale, t } = await getI18n();
 
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect("/login");
 
-  if (!data) {
-    redirect("/login");
-  }
+  const { data: profile } = await supabase.from("profiles").select("id").eq("username", username).single();
+  if (!profile) notFound();
 
-  // Fetch the target profile
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("username", username)
-    .single();
-
-  if (!profile) {
-    notFound();
-  }
-
-  const currentPage = parseInt(page, 10);
-  const limit = 50;
-  const from = (currentPage - 1) * limit;
-  const to = from + limit - 1;
-
-  let query = supabase
+  // Everything at once: the figures need the whole history. Supabase caps a reply at 1000 rows.
+  const { data, error } = await supabase
     .from("logs")
     .select(
-      `
-      *,
-      events!inner (
-        id,
-        title,
-        date,
-        image_url,
-        is_festival
-      )
-    `,
-      { count: "exact" }
+      `id, status, rating, review_text,
+       events ( id, title, date, image_url, is_festival,
+         venues ( id, name, city ),
+         event_artists ( is_headliner, artists ( id, name ) ) )`
     )
-    .eq("user_id", profile.id)
-    .order("created_at", { ascending: false });
+    .eq("user_id", profile.id);
 
-  if (status !== "all") {
-    query = query.eq("status", status);
-  }
+  if (error) console.error("Error fetching the diary:", error);
 
-  if (type === "gig") {
-    query = query.eq("events.is_festival", false);
-  } else if (type === "festival") {
-    query = query.eq("events.is_festival", true);
-  }
+  const diary = buildDiary((data ?? []) as unknown as DiaryEntry[], today(), filter);
+  // Plans say where someone is going to be, so only their owner sees them.
+  const isOwner = auth.claims.sub === profile.id;
+  const path = `/profile/${username}/gigs`;
 
-  if (reviewed === "true") {
-    query = query.not("review_text", "is", null);
-  } else if (reviewed === "false") {
-    query = query.is("review_text", null);
-  }
-
-  if (search) {
-    // Basic search on event title
-    query = query.ilike("events.title", `%${search}%`);
-  }
-
-  const { data: logs, count, error } = await query.range(from, to);
-
-  if (error) {
-    console.error("Error fetching logs:", error);
-  }
-
-  const totalPages = count ? Math.ceil(count / limit) : 1;
+  const yearHref = (year?: string) => {
+    const query = new URLSearchParams(
+      Object.entries({ ...filter, year }).filter((pair): pair is [string, string] => Boolean(pair[1]))
+    );
+    return `${path}?${query}`;
+  };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-200 pb-12">
-      <main className="mx-auto max-w-5xl p-4 pt-10 sm:px-6">
-        <ProfileHeader username={username} currentPath={`/profile/${username}/gigs`} />
+    <div className="min-h-screen bg-zinc-950 pb-12 text-zinc-200">
+      <main className="mx-auto max-w-3xl p-4 pt-8 sm:px-6">
+        <ProfileHeader username={username} currentPath={path} />
 
-        <DiaryFilters
-          initialSearch={search}
-          initialType={type}
-          initialReviewed={reviewed}
-          initialStatus={status}
-        />
-
-        {error && (
-          <div role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-            We couldn’t load this diary. Refresh the page to try again.
-          </div>
-        )}
-
-        {/* Results */}
-        <div className="mb-4 text-sm text-zinc-400">
-          Found <span className="text-white font-bold">{count || 0}</span> events.
-        </div>
-
-        {logs && logs.length > 0 ? (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-            {logs.map((log: DiaryLog) => {
-              const event = log.events;
-              if (!event) return null;
-
-              return (
-                <div key={log.id} className="flex flex-col gap-1.5">
-                  <Link href={`/event/${event.id}`} className="block">
-                    <div className="relative">
-<Poster event={event} />
-{/* Optional Status indicator if not 'Attended' */}
-                      {log.status === "Going" && (
-                        <div className="absolute top-1 right-1 bg-neon-cyan text-zinc-900 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">
-                          Going
-                        </div>
-                      )}
-                    </div>
-</Link>
-                  <div className="flex items-center h-4">
-                    {log.rating !== null && log.rating > 0 && (
-                      <Rating value={log.rating} readonly size={12} />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+        {error ? (
+          <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            {t.diary.loadError}
           </div>
         ) : (
-          <div className="text-center py-20 bg-zinc-900/20 rounded-xl border border-zinc-800/50">
-            <p className="text-zinc-500 text-lg">No events found matching your criteria.</p>
-            <Link href={`/profile/${username}/gigs`} className="mt-3 inline-block text-sm font-medium text-neon-cyan hover:text-white">
-              Clear filters
-            </Link>
-          </div>
-        )}
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-4 mt-12">
-            {currentPage > 1 ? (
-              <Link
-                href={`/profile/${username}/gigs?page=${currentPage - 1}&type=${type}&search=${search}&reviewed=${reviewed}&status=${status}`}
-                className="flex items-center gap-1 text-sm font-bold text-zinc-400 hover:text-white transition-colors"
-              >
-                <ChevronLeft size={16} /> Previous
-              </Link>
-            ) : (
-              <span className="flex items-center gap-1 text-sm font-bold text-zinc-700 cursor-not-allowed">
-                <ChevronLeft size={16} /> Previous
-              </span>
+          <>
+            {isOwner && diary.toConfirm.length > 0 && (
+              <Plans title={t.diary.toConfirm} nights={diary.toConfirm} locale={locale} href={(n) => `/log/new?eventId=${n.events.id}`} />
+            )}
+            {isOwner && diary.upcoming.length > 0 && (
+              <Plans title={t.diary.upcoming} nights={diary.upcoming} locale={locale} href={(n) => `/event/${n.events.id}`} />
             )}
 
-            <span className="text-sm font-medium text-zinc-500">
-              Page <span className="text-white">{currentPage}</span> of {totalPages}
-            </span>
-
-            {currentPage < totalPages ? (
-              <Link
-                href={`/profile/${username}/gigs?page=${currentPage + 1}&type=${type}&search=${search}&reviewed=${reviewed}&status=${status}`}
-                className="flex items-center gap-1 text-sm font-bold text-zinc-400 hover:text-white transition-colors"
-              >
-                Next <ChevronRight size={16} />
-              </Link>
-            ) : (
-              <span className="flex items-center gap-1 text-sm font-bold text-zinc-700 cursor-not-allowed">
-                Next <ChevronRight size={16} />
-              </span>
+            {diary.years.length > 1 && (
+              <nav aria-label={t.diary.years} className="no-scrollbar mb-4 flex gap-2 overflow-x-auto">
+                {[undefined, ...diary.years].map((year) => (
+                  <Link
+                    key={year ?? "all"}
+                    href={yearHref(year)}
+                    scroll={false}
+                    aria-current={(filter.year || undefined) === year ? "true" : undefined}
+                    className={`shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold ${
+                      (filter.year || undefined) === year ? "border-accent text-white" : "border-zinc-800 text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    {year ?? t.diary.allYears}
+                  </Link>
+                ))}
+              </nav>
             )}
-          </div>
+
+            <DiaryFilters />
+
+            {diary.total > 0 ? (
+              <>
+                <p className="mb-3 text-sm text-zinc-400">
+                  {diary.total === 1 ? t.diary.oneNight : t.diary.nights.replace("{count}", String(diary.total))}
+                </p>
+                <dl className="mb-8 grid gap-2 sm:grid-cols-3">
+                  <Stat label={t.diary.topArtist} ranking={diary.stats.artists} empty={t.diary.noRepeat} />
+                  <Stat label={t.diary.topVenue} ranking={diary.stats.venues} empty={t.diary.noRepeat} />
+                  <div className="rounded-xl border border-zinc-800 p-3">
+                    <dt className="text-xs font-semibold text-zinc-400">{t.diary.cities}</dt>
+                    <dd className="mt-1 text-sm text-white">
+                      {diary.stats.cities.slice(0, 3).map((city) => `${city.name} (${city.count})`).join(", ") || "—"}
+                      {diary.stats.cities.length > 3 && ` +${diary.stats.cities.length - 3}`}
+                    </dd>
+                  </div>
+                </dl>
+
+                {diary.groups.map((group) => (
+                  <section key={group.year} className="mb-8">
+                    <h2 className="mb-3 font-display text-2xl font-semibold text-white">{group.year}</h2>
+                    <ol className="ml-2 space-y-3 border-l border-zinc-800">
+                      {group.nights.map((night) => (
+                        <TimelineNight key={night.id} night={night} locale={locale} />
+                      ))}
+                    </ol>
+                  </section>
+                ))}
+              </>
+            ) : (
+              <div className="rounded-xl border border-zinc-800/50 bg-zinc-900/20 px-4 py-16 text-center">
+                <p className="text-zinc-400">{diary.years.length > 0 ? t.diary.noMatches : t.diary.empty}</p>
+                <Link
+                  href={diary.years.length > 0 ? path : "/discover"}
+                  className="mt-3 inline-block text-sm font-medium text-accent hover:text-white"
+                >
+                  {diary.years.length > 0 ? t.diary.clear : t.diary.find}
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>
+  );
+}
+
+function Stat({ label, ranking, empty }: { label: string; ranking: Count[]; empty: string }) {
+  // Calling a single visit a favourite would say nothing.
+  const [top] = ranking;
+  return (
+    <div className="rounded-xl border border-zinc-800 p-3">
+      <dt className="text-xs font-semibold text-zinc-400">{label}</dt>
+      <dd className="mt-1 text-sm text-white">{top && top.count > 1 ? `${top.name} (${top.count})` : empty}</dd>
+    </div>
+  );
+}
+
+function Plans({ title, nights, locale, href }: {
+  title: string;
+  nights: Night[];
+  locale: "es" | "en";
+  href: (night: Night) => string;
+}) {
+  return (
+    <section className="mb-6 rounded-xl border border-accent/30 p-3">
+      <h2 className="mb-2 text-sm font-semibold text-accent">{title}</h2>
+      <ul className="divide-y divide-zinc-800">
+        {nights.map((night) => (
+          <li key={night.id}>
+            <Link href={href(night)} className="flex gap-3 py-2 text-sm hover:text-white">
+              <span className="shrink-0 text-zinc-400">{formatEventDate(night.events.date, locale)}</span>
+              <span className="truncate text-white">{artistNames(night).join(", ") || night.events.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
